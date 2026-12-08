@@ -1,36 +1,20 @@
 {
   "title": "Pricing | beatmaker",
-  "description": "Choose Free for occasional loops or Studio to arrange drum parts for mixing in another editor.",
+  "description": "Make a free drum loop without an account. Your draft stays on this device.",
   "h1": "Pricing",
-  "heroText": "Make a quick loop for your next project, or choose Studio if you regularly mix drum parts in another editor.",
+  "heroText": "Make a free drum loop without an account. Your draft stays on this device.",
   "ctas": [
     {
       "label": "Make a free loop",
       "href": "/",
       "primary": false
-    },
-    {
-      "label": "Choose monthly Studio",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "stripe"
-    },
-    {
-      "label": "Choose yearly Studio",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio-year",
-      "provider": "stripe"
     }
   ],
   "sections": [
     {
       "id": "plans",
-      "title": "Choose your plan",
-      "body": "Prices are in US dollars.",
+      "title": "Plans",
+      "body": "Free is available now.",
       "items": [
         {
           "title": "Free",
@@ -38,18 +22,14 @@
         },
         {
           "title": "Studio",
-          "body": "Recommended · First month for new customers, then $6.99/month."
-        },
-        {
-          "title": "Studio",
-          "body": "Billed $69.90 yearly · save 17% compared with 12 regular monthly payments. For regular projects throughout the year."
+          "body": "Coming soon"
         }
       ]
     },
     {
       "id": "comparison",
       "title": "Compare what’s included",
-      "body": "Studio has the same limits with either billing period.",
+      "body": "Studio features are planned, not available today.",
       "table": {
         "columns": [
           "Feature",
@@ -87,25 +67,12 @@
           }
         ]
       }
-    },
-    {
-      "id": "checkout-trust",
-      "title": "Hosted card checkout",
-      "body": "Cancel anytime."
     }
   ],
   "faq": [
     {
-      "question": "When do I see the full charge?",
-      "answer": "Checkout shows what you’ll pay before you confirm, including any applicable tax. The monthly introductory price is available once per new customer, not when you resubscribe."
-    },
-    {
-      "question": "What happens after I cancel?",
-      "answer": "Cancellation stops renewal. You can use Studio until the end of the period you’ve paid for."
-    },
-    {
-      "question": "What if I don’t receive what I paid for?",
-      "answer": "We refund paid features we don’t deliver. See the [purchase terms](/terms/) for how to request a refund."
+      "question": "Can I buy Studio today?",
+      "answer": "Not yet. No payment is needed to make a free loop."
     }
   ]
 }
