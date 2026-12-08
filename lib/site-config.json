@@ -550,14 +550,6 @@
     "requiresBilling": false
   },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "payment_platform"
-    ]
-  },
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -707,5 +699,13 @@
       ]
     }
   ],
-  "footerNote": "beatmaker is an independent drum machine run by its owner."
+  "footerNote": "beatmaker is an independent drum machine run by its owner.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in",
+      "payment_platform"
+    ]
+  }
 }
