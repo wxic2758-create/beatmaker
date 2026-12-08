@@ -1,0 +1,711 @@
+{
+  "title": "Online Drum Machine | beatmaker",
+  "description": "Tap out a drum pattern, preview it on repeat, and download one full bar as a WAV loop. No account needed for the free tool.",
+  "brandName": "beatmaker",
+  "domain": "beatmaker.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "freebeatstudio search: Free Drum Machine | beatmaker",
+      "description": "Searching for freebeatstudio? Make a free drum loop with beatmaker, hear it repeat, and save your pattern as audio.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Drum Machine",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "3ec63bf77add46ea6633544eadcc501af43c3cbbee42fe0a67be7e08635e3c37",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:881330b2eeea5021d4c945a6cb5ed0f81cd25132a84ee950fa1eebb8649c27c7",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-08"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "title": "About | beatmaker",
+      "description": "How beatmaker turns recorded drum hits and your pattern into audio you can use in another project.",
+      "index": false,
+      "canonical": "/about/",
+      "navLabel": "About",
+      "role": "about",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:6a63558516ed55d0d59c7c8078f8d417bdb4c29e9eaee7fddc64333cdc5efec1",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-08"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy | beatmaker",
+      "description": "How beatmaker handles draft storage, aggregate usage counts and subscription records.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:2454a12e50b8871ee3222d394a3c121d47c3ece49156b9d2fdf630f6d5f27e5f",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-08"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact | beatmaker",
+      "description": "Ask about a drum loop, a Studio purchase or your data using the beatmaker contact form.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Contact | beatmaker",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:81a55dda53805a48b7e0685ba0b89c546559fba8efa33747404c0ea7e5a2c04b",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-08"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Pricing | beatmaker",
+      "description": "Choose Free for occasional loops or Studio to arrange drum parts for mixing in another editor.",
+      "index": false,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing | beatmaker",
+      "routeArchetype": "pricing",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "3ec63bf77add46ea6633544eadcc501af43c3cbbee42fe0a67be7e08635e3c37",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:09ab20bf8bc1513f9f9f9ac03cbbe8dd8c68d1d71fa829a7ba86a943eafd0f3e",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-08"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms | beatmaker",
+      "description": "Terms for using the free drum machine and buying, cancelling or requesting a refund for Studio.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms | beatmaker",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:30f38b2cec661f1fcf86b4643567d866b76f860823397cbf5f00f4ef5559da95",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-08"
+    }
+  ],
+  "nav": [
+    {
+      "label": "Drum Machine",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+    "background": "#f4cb58",
+    "surface": "#fffdf6",
+    "text": "#152a35",
+    "accent": "#144e63",
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "sectionSequence": [],
+    "density": "comfortable",
+    "motion": "responsive",
+    "motionMotifs": [],
+    "typeScale": 1.45,
+    "headingWeight": 750,
+    "headingCase": "none",
+    "contentMeasure": 80,
+    "maxWidth": 1232,
+    "colors": {
+      "background": "#f4cb58",
+      "surface": "#fffdf6",
+      "text": "#152a35",
+      "accent": "#144e63",
+      "secondary": "#bce4e8",
+      "gradient": {
+        "angle": 195,
+        "from": "#d9bc59",
+        "to": "#b1a65b"
+      },
+      "font": "'Figtree', sans-serif",
+      "headingFont": "'Figtree', sans-serif"
+    },
+    "variantDefaults": {},
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 0.85,
+        "group": 1,
+        "section": 1.15
+      },
+      "textureOpacity": 0
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Your beat fits one bar",
+      "lede": "Place drum hits, hear them repeat and save the whole bar as audio."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
+  },
+  "composition": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "tool",
+              "variant": "声轨从四拍格的左边界起，整小节终点止",
+              "capability": "bar-mix"
+            },
+            {
+              "type": "tool",
+              "variant": "同一面板验权后展开分轨，不复制编排控件",
+              "capability": "aligned-stems"
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "source": "program-and-preview"
+        },
+        {
+          "type": "steps",
+          "source": "export-and-reuse"
+        },
+        {
+          "type": "prose",
+          "source": "samples-and-limits"
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "actions",
+          "source": "close"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "routeCompositions": {
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "tool",
+                "variant": "声轨从四拍格的左边界起，整小节终点止",
+                "capability": "bar-mix"
+              },
+              {
+                "type": "tool",
+                "variant": "同一面板验权后展开分轨，不复制编排控件",
+                "capability": "aligned-stems"
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "source": "program-and-preview"
+          },
+          {
+            "type": "steps",
+            "source": "export-and-reuse"
+          },
+          {
+            "type": "prose",
+            "source": "samples-and-limits"
+          },
+          {
+            "type": "faq"
+          },
+          {
+            "type": "actions",
+            "source": "close"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "tool",
+                "variant": "声轨从四拍格的左边界起，整小节终点止",
+                "capability": "bar-mix"
+              },
+              {
+                "type": "tool",
+                "variant": "同一面板验权后展开分轨，不复制编排控件",
+                "capability": "aligned-stems"
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "source": "program-and-preview"
+          },
+          {
+            "type": "steps",
+            "source": "export-and-reuse"
+          },
+          {
+            "type": "prose",
+            "source": "samples-and-limits"
+          },
+          {
+            "type": "faq"
+          },
+          {
+            "type": "actions",
+            "source": "close"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
+  "capabilities": [],
+  "toolSpecs": [
+    {
+      "id": "bar-mix",
+      "title": "Build your beat",
+      "jtbd": "Turn a visitor's drum steps and tempo into a looping audition and a full one-bar WAV mix with the same sounds and timing.",
+      "inputs": [
+        {
+          "id": "bpm",
+          "kind": "number",
+          "label": "Tempo (BPM)",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "WAV loop",
+        "description": "One full bar of PCM audio, rendered from the same recorded hits as the repeating preview."
+      },
+      "acceptance": [
+        {
+          "id": "backbeat",
+          "given": {
+            "bpm": "120"
+          },
+          "expect": [],
+          "actions": [
+            {
+              "do": "click",
+              "target": "[data-row=kick] [data-step]",
+              "nth": [
+                0,
+                8
+              ]
+            },
+            {
+              "do": "click",
+              "target": "[data-row=snare] [data-step]",
+              "nth": [
+                4,
+                12
+              ]
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-step][aria-pressed=true]",
+              "min": 4,
+              "max": 4
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "expect-audio"
+            },
+            {
+              "do": "click",
+              "target": "Pause"
+            },
+            {
+              "do": "download",
+              "target": "Export WAV",
+              "minBytes": 10000,
+              "type": "wav",
+              "minSeconds": 1.99
+            }
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "Your free pattern and audio stay on this device."
+    },
+    {
+      "id": "aligned-stems",
+      "title": "Export stems",
+      "jtbd": "Render an entitled visitor's drum arrangement of up to eight bars and its tempo as time-aligned WAV stems for the programmed drum tracks.",
+      "inputs": [
+        {
+          "id": "bpm",
+          "kind": "number",
+          "label": "Tempo (BPM)",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "WAV stems",
+        "description": "Separate WAV files with the same start and full arrangement duration, one for each programmed track."
+      },
+      "acceptance": [
+        {
+          "id": "two-bar-fill",
+          "given": {
+            "bpm": "120"
+          },
+          "expect": [],
+          "actions": [
+            {
+              "do": "click",
+              "target": "[data-row=kick] [data-step]",
+              "nth": [
+                0
+              ]
+            },
+            {
+              "do": "click",
+              "target": "More options"
+            },
+            {
+              "do": "click",
+              "target": "Add bar"
+            },
+            {
+              "do": "click",
+              "target": "[data-row=snare] [data-step]",
+              "nth": [
+                12
+              ]
+            },
+            {
+              "do": "click",
+              "target": "Export stems"
+            },
+            {
+              "do": "download",
+              "target": "Kick WAV",
+              "type": "wav",
+              "minSeconds": 3.99
+            },
+            {
+              "do": "download",
+              "target": "Snare WAV",
+              "type": "wav",
+              "minSeconds": 3.99
+            }
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "Project editing and rendering happen on your device. Studio file delivery requires server verification."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Turn a visitor's drum steps and tempo into a looping audition and a full one-bar WAV mix with the same sounds and timing.",
+      "Render an entitled visitor's drum arrangement of up to eight bars and its tempo as time-aligned WAV stems for the programmed drum tracks."
+    ],
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in",
+      "payment_platform"
+    ]
+  },
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
+  "demandSelectionHash": "a7a7ff285f3cbcd8ffa902cf51ccc9b66d03c2fb27d00cc890a5cc871316d5a6",
+  "assetPlan": [
+    {
+      "path": "/images/home-hero.png",
+      "subject": "hero figure depicting the product's core outcome",
+      "purpose": "",
+      "alt": "illustration of the product's core outcome",
+      "source": "https://images.pexels.com/photos/20209013/pexels-photo-20209013.png?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/photo-of-a-sculpture-20209013/",
+      "license": "pexels-license",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "hero-subject",
+      "route": "/",
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/arrangement-length.svg",
+      "subject": "Arrangement length",
+      "purpose": "",
+      "alt": "Arrangement length",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Arrangement length",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/separate-time-aligned-wav-stems.svg",
+      "subject": "Separate, time-aligned WAV stems",
+      "purpose": "",
+      "alt": "Separate, time-aligned WAV stems",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Separate, time-aligned WAV stems",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/projects-saved-on-this-device.svg",
+      "subject": "Projects saved on this device",
+      "purpose": "",
+      "alt": "Projects saved on this device",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Projects saved on this device",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/paid-exports-per-month.svg",
+      "subject": "Paid exports per month",
+      "purpose": "",
+      "alt": "Paid exports per month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Paid exports per month",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
+  "recipeCss": ":root{--ground:#f4cb58;--ink:#152a35;--light:#fffdf6;--pad:#779aa6;--gap:8px;--seam:48px}*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:18px/1.5 Figtree,sans-serif}.container{width:min(1232px,calc(100% - 32px));margin-inline:auto}h1,h2,h3,.lead{text-wrap:balance}h1{font-size:clamp(44px,6.4vw,92px);line-height:.97;letter-spacing:-.06em}h2{font-size:34px;line-height:1.15}p,li{max-width:80ch;text-wrap:pretty}.section+.section{margin-top:var(--seam)}#tool{background:var(--ink);color:var(--light);border-radius:16px;padding:clamp(16px,3vw,32px)}button,input,select,textarea{font:inherit}.primary{min-height:44px;background:var(--ground);color:var(--ink);padding:10px 20px;border:0;border-radius:6px;font-weight:750}.primary:hover{background:#e8b42e}.primary:active{background:#c99b23}.primary:disabled,.primary[aria-disabled=true]{background:#b7a778}.pad{min-height:44px;background:var(--pad);border:0;border-radius:4px}.pad:hover{outline:2px solid var(--light)}.pad[aria-pressed=true]{background:var(--ground);color:var(--ink)}:focus-visible{outline:3px solid currentColor;outline-offset:3px}@media(max-width:760px){#tool .beat:not([data-editing=true]){display:none}#tool .beat[data-editing=true]{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:4px}}@media(prefers-reduced-motion:reduce){*,*::after{animation-duration:0s!important;transition-duration:0s!important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+    "executableCapabilityIds": [
+      "bar-mix",
+      "aligned-stems"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap"
+  ],
+  "ogImage": "/images/home-hero.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+    {
+      "title": "Make a loop",
+      "links": [
+        {
+          "label": "Drum Machine",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "beatmaker",
+      "links": [
+        {
+          "label": "About",
+          "href": "/about/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        },
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "beatmaker is an independent drum machine run by its owner."
+}

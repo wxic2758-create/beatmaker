@@ -1,0 +1,111 @@
+{
+  "title": "Pricing | beatmaker",
+  "description": "Choose Free for occasional loops or Studio to arrange drum parts for mixing in another editor.",
+  "h1": "Pricing",
+  "heroText": "Make a quick loop for your next project, or choose Studio if you regularly mix drum parts in another editor.",
+  "ctas": [
+    {
+      "label": "Make a free loop",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Choose monthly Studio",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Choose yearly Studio",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio-year",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Choose your plan",
+      "body": "Prices are in US dollars.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "For making an occasional drum loop. No subscription."
+        },
+        {
+          "title": "Studio",
+          "body": "Recommended · First month for new customers, then $6.99/month."
+        },
+        {
+          "title": "Studio",
+          "body": "Billed $69.90 yearly · save 17% compared with 12 regular monthly payments. For regular projects throughout the year."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Compare what’s included",
+      "body": "Studio has the same limits with either billing period.",
+      "table": {
+        "columns": [
+          "Feature",
+          "Free",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Arrangement length",
+              "1 bar",
+              "Up to 8 bars"
+            ]
+          },
+          {
+            "cells": [
+              "Separate, time-aligned WAV stems",
+              "Not included",
+              "Up to 8 per export"
+            ]
+          },
+          {
+            "cells": [
+              "Projects saved on this device",
+              "1 draft",
+              "20 projects"
+            ]
+          },
+          {
+            "cells": [
+              "Paid exports per month",
+              "Not included",
+              "100"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "checkout-trust",
+      "title": "Hosted card checkout",
+      "body": "Cancel anytime."
+    }
+  ],
+  "faq": [
+    {
+      "question": "When do I see the full charge?",
+      "answer": "Checkout shows what you’ll pay before you confirm, including any applicable tax. The monthly introductory price is available once per new customer, not when you resubscribe."
+    },
+    {
+      "question": "What happens after I cancel?",
+      "answer": "Cancellation stops renewal. You can use Studio until the end of the period you’ve paid for."
+    },
+    {
+      "question": "What if I don’t receive what I paid for?",
+      "answer": "We refund paid features we don’t deliver. See the [purchase terms](/terms/) for how to request a refund."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "title": "About | beatmaker",
+  "description": "How beatmaker turns recorded drum hits and your pattern into audio you can use in another project.",
+  "h1": "About beatmaker",
+  "heroText": "beatmaker is for people adding their first self-programmed drum part to a track or video.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "method",
+      "title": "How the audio is made",
+      "body": "Your drum pattern and tempo tell the browser when to play each recorded hit. It uses that same timing to render the loop for download."
+    },
+    {
+      "id": "boundaries",
+      "title": "Where the tool stops",
+      "body": "Use the [drum machine](/) to make the percussion part, then take it to your own editor. This isn’t a place to record vocals or arrange a whole song."
+    },
+    {
+      "id": "owner",
+      "title": "Who runs it",
+      "body": "beatmaker is an independent site run by its owner. Read the [privacy notice](/privacy/) for how it handles project and account data, or use the [contact form](/contact/) to ask about a drum recording."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "About beatmaker",
+    "url": "https://site.example/about/",
+    "author": {
+      "@type": "Organization",
+      "name": "beatmaker"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "beatmaker"
+    }
+  }
+}

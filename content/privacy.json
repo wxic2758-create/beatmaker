@@ -1,0 +1,74 @@
+{
+  "title": "Privacy | beatmaker",
+  "description": "How beatmaker handles draft storage, aggregate usage counts and subscription records.",
+  "h1": "Privacy",
+  "heroText": "Here’s what stays on your device and what’s used to run beatmaker.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "drafts",
+      "title": "Patterns and drafts",
+      "body": "The [drum machine](/) processes drum patterns in your browser. To remove a saved draft, clear it in the tool or clear this site’s data in your browser.",
+      "items": [
+        {
+          "title": "Files you keep",
+          "body": "Clearing a draft doesn’t delete audio you’ve already downloaded."
+        }
+      ]
+    },
+    {
+      "id": "visits",
+      "title": "Counts and connection logs",
+      "body": "We count page visits and tool actions in aggregate, without analytics cookies, session identifiers or drum patterns. Hosting connection logs are separate and used for security and troubleshooting.",
+      "items": [
+        {
+          "title": "Advertising",
+          "body": "We don’t use advertising cookies or trackers."
+        }
+      ]
+    },
+    {
+      "id": "billing",
+      "title": "Accounts and billing",
+      "body": "Subscription sign-in uses necessary session storage. Hosted checkout handles card details; we use account and payment references to verify access, handle refunds and keep required transaction records.",
+      "items": [
+        {
+          "title": "Paid file delivery",
+          "body": "Paid downloads are delivered privately after your subscription is checked."
+        },
+        {
+          "title": "Privacy requests",
+          "body": "Use the [contact form](/contact/) to ask about retention or request access, correction or deletion. We may need to verify your account and retain records required by law."
+        },
+        {
+          "title": "Optional research",
+          "body": "If we invite you to take part in research, we ask for separate consent and explain how to withdraw it."
+        }
+      ]
+    },
+    {
+      "id": "messages",
+      "title": "Messages you send",
+      "body": "We use the email and message you send through the contact form to reply and handle your request."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Privacy",
+    "url": "https://site.example/privacy/",
+    "author": {
+      "@type": "Organization",
+      "name": "beatmaker"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "beatmaker"
+    }
+  }
+}

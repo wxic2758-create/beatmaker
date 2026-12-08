@@ -1,0 +1,180 @@
+{
+  "title": "freebeatstudio search: Free Drum Machine | beatmaker",
+  "description": "Searching for freebeatstudio? Make a free drum loop with beatmaker, hear it repeat, and save your pattern as audio.",
+  "h1": "Free Online Drum Machine",
+  "heroText": "Looking for freebeatstudio to make your own drum loop? With beatmaker, you can start free without an account.",
+  "ctas": [
+    {
+      "label": "Make a drum loop",
+      "href": "/#tool",
+      "primary": true
+    },
+    {
+      "label": "Try a first groove",
+      "href": "/#program-and-preview",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Build your beat",
+      "body": "Give your drum hits a place in the bar.",
+      "items": [
+        {
+          "title": "Empty pattern",
+          "body": "Place a hit to hear your first beat."
+        },
+        {
+          "title": "Loading",
+          "body": "Getting the drum sounds ready."
+        },
+        {
+          "title": "Exporting",
+          "body": "Preparing your loop."
+        },
+        {
+          "title": "Export failed",
+          "body": "The export didn’t finish. Try again without starting over."
+        },
+        {
+          "title": "Export ready",
+          "body": "Your loop is ready to save."
+        }
+      ]
+    },
+    {
+      "id": "program-and-preview",
+      "title": "Try a first groove",
+      "body": "Think of the step sequencer as a line of sixteen evenly spaced moments. Every fourth space marks a new beat; the spaces between are sixteenth notes.",
+      "steps": [
+        {
+          "title": "Give it a pulse",
+          "body": "Put a kick on steps 1 and 9. Those are beats one and three, the places you might tap your foot hardest in this pattern."
+        },
+        {
+          "title": "Answer with the snare",
+          "body": "Use steps 5 and 13 for the snare. Add a closed hi-hat on every other step to hear what happens between the heavier hits."
+        },
+        {
+          "title": "Change one thing",
+          "body": "Let it play for a few passes. Take away one hi-hat hit and listen for the gap before changing the tempo. That way you can tell which edit made the groove feel different."
+        }
+      ]
+    },
+    {
+      "id": "export-and-reuse",
+      "title": "Check the loop seam",
+      "body": "Download a full one-bar WAV mix with the sounds and timing you heard. There’s no need to record playback and trim the file by hand.",
+      "steps": [
+        {
+          "title": "Match the tempo",
+          "body": "Set your editor to the same beats per minute as the pattern before placing the audio. At 120 beats per minute, a four-beat bar lasts two seconds."
+        },
+        {
+          "title": "Put copies together",
+          "body": "Place a second copy exactly where the first ends, without an overlap. Listen across that join, not just at the start of the first copy."
+        },
+        {
+          "title": "Keep your edit intact",
+          "body": "If the join sounds off, check whether your editor stretched the clip or snapped the copy to the wrong position. Read [how the browser renders audio](https://developer.mozilla.org/en-US/docs/Web/API/OfflineAudioContext) or see [how beatmaker makes the mix](/about/)."
+        }
+      ]
+    },
+    {
+      "id": "samples-and-limits",
+      "title": "One kit, more room",
+      "body": "The drum kit uses individual acoustic hits rather than a backing loop. Your pattern determines when each recording sounds, so the space between hits is yours to shape.",
+      "items": [
+        {
+          "title": "Keep the idea nearby",
+          "body": "The free tool keeps one draft on this device. Check [how local drafts are stored and cleared](/privacy/) before you rely on one on a shared computer."
+        },
+        {
+          "title": "When a bar isn’t enough",
+          "body": "If you need a fill that comes around less often, or stems (separate audio files for each drum) for mixing elsewhere, see [Studio pricing](/pricing/). WAV is an audio format; [this format reference](https://github.com/rochars/wavefile) describes its PCM support."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "title": "Make the groove yours",
+      "body": "Give the rhythm you have in mind a first pass."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is a backbeat?",
+      "answer": "A backbeat accents beats two and four in a four-beat bar. Count one, TWO, three, FOUR aloud to hear how those accents answer the main pulse."
+    },
+    {
+      "question": "How do I make a rhythm feel less crowded?",
+      "answer": "Leave a gap before an important hit. For example, take out the drum hit immediately before the last snare and compare how clearly the snare stands out."
+    },
+    {
+      "question": "Can a drum pattern set the key of a song?",
+      "answer": "A basic kick, snare and hi-hat pattern sets the rhythm, not the key. Choose the notes for your bass line or melody separately."
+    },
+    {
+      "question": "Why does the same beat feel different at a new tempo?",
+      "answer": "Changing tempo changes the time between hits. At a slower tempo, a pattern leaves more room for a vocal phrase or a longer bass note, even if you keep every hit in the same place."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "beatmaker",
+        "url": "https://site.example/",
+        "applicationCategory": "MultimediaApplication",
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "USD"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "beatmaker"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a backbeat?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A backbeat accents beats two and four in a four-beat bar. Count one, TWO, three, FOUR aloud to hear how those accents answer the main pulse."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I make a rhythm feel less crowded?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Leave a gap before an important hit. For example, take out the drum hit immediately before the last snare and compare how clearly the snare stands out."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a drum pattern set the key of a song?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A basic kick, snare and hi-hat pattern sets the rhythm, not the key. Choose the notes for your bass line or melody separately."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does the same beat feel different at a new tempo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Changing tempo changes the time between hits. At a slower tempo, a pattern leaves more room for a vocal phrase or a longer bass note, even if you keep every hit in the same place."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Contact | beatmaker",
+  "description": "Ask about a drum loop, a Studio purchase or your data using the beatmaker contact form.",
+  "h1": "Contact beatmaker",
+  "heroText": "Write to us using the form on this page.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "tool-help",
+      "title": "Drum machine help",
+      "body": "For a problem, include your browser, tempo, which drum steps you used and what you expected to hear. For a feature request, describe the part you’re trying to make."
+    },
+    {
+      "id": "account-help",
+      "title": "Billing and privacy",
+      "body": "For a charge, include the purchase date or receipt reference, never card details. For a [privacy request](/privacy/), tell us what information you want to access, correct or delete."
+    },
+    {
+      "id": "scope",
+      "title": "Other music tools",
+      "body": "We can help with your beatmaker export, but we can’t manage accounts or projects in other music services."
+    }
+  ]
+}
