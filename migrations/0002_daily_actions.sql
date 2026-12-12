@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS beat_events (
+ day TEXT NOT NULL, event TEXT NOT NULL, total INTEGER NOT NULL DEFAULT 0,
+ PRIMARY KEY (day,event)
+);
