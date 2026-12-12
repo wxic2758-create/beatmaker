@@ -1,0 +1,70 @@
+/* Browsers own vertical scrolling and zoom. The grid handles horizontal strokes. */
+.seq .pad {
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  /* Keep the visual gutters, but make the entire cell tappable. */
+  .seq .pads,
+  .seq .numbers {
+    gap: 0;
+  }
+  .seq .voice + .voice {
+    margin-top: 0;
+  }
+  .seq .pad[data-step] {
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 7px;
+    height: clamp(44px, 5.65svh, 52px);
+    outline-offset: -1px;
+  }
+  .seq .instrument {
+    gap: 0;
+    padding-inline-end: 0;
+  }
+  .seq .instrument .icon {
+    width: 36px;
+    height: 44px;
+  }
+  .seq .instrument .icon svg.lucide {
+    width: 16px;
+  }
+  .seq .drum {
+    min-height: 44px;
+  }
+  .seq .kit button,
+  .seq .step-tabs button {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .machine .seq {
+    --inset: 7px;
+    --side: 110px;
+  }
+  .seq .instrument .icon {
+    width: 32px;
+  }
+}
+
+@media (max-width: 380px) {
+  .machine .seq {
+    --inset: 6px;
+    --side: 100px;
+  }
+  .seq .instrument .drum {
+    gap: 3px;
+  }
+}
+
+@media (max-width: 350px) {
+  .machine .seq {
+    --side: 88px;
+  }
+  .seq .instrument .drum > svg {
+    display: none;
+  }
+}

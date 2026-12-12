@@ -1,5 +1,5 @@
 import t from '@/i18n/en.json'
-import { origin, patterns, patternTip } from '@/lib/site'
+import { origin, patterns, patternTip, patternLesson, patternLength } from '@/lib/site'
 import { styles, presets, instruments } from '@/lib/beat'
 export const dynamic = 'force-static'
 export async function GET() {
@@ -10,6 +10,7 @@ export async function GET() {
       t.desc,
       t.cost,
       t.lesson,
+      t.generateTip,
       t.swingTip,
       t.bar,
       t.fileTip,
@@ -24,6 +25,8 @@ export async function GET() {
           origin + '/' + patterns[i] + '/',
           b.bpm + ' BPM · ' + b.swing + '% swing',
           patternTip(t, i),
+          patternLesson(t, i),
+          patternLength(t, i),
           ...instruments.map((id, r) => t[id] + ' ' + b.grid[r]),
         ].join('\n'),
       ),

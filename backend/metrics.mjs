@@ -1,18 +1,25 @@
 const events = new Set([
+  'visit',
+  'first_visit',
+  'next_day_visit',
+  'draft_loaded',
   'play',
   'edit',
+  'first_edit',
+  'next_day_edit',
   'save',
-  'return',
+  'share_action',
   'copy',
   'share',
   'card',
   'remix',
+  'remix_edit',
   'open',
   'listen',
   'mix',
   'stems',
   'pattern',
-  'reply',
+  'reply_open',
 ])
 export async function count(request, env) {
   const reply = (status) => new Response(null, { status, headers: { 'Cache-Control': 'no-store' } })

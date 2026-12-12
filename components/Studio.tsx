@@ -27,6 +27,7 @@ import {
   Clock3,
   ArrowUpRight,
   Repeat2,
+  X,
 } from 'lucide-react'
 import {
   type Beat,
@@ -35,7 +36,6 @@ import {
   styles,
   instruments,
   colors,
-  cover,
   hasSound,
   position,
   silence,
@@ -49,6 +49,7 @@ import { type Copy, type Key, pathFor } from '@/lib/locales'
 import { track } from '@/lib/metrics'
 import { Modal, Logo, Icon, Drum, Slider } from './ui'
 import Grid from './Grid'
+import { HeroCover, LibraryCover, thumbnail } from './Covers'
 import { BeatPreview, Share, Export } from './Sharing'
 
 type Panel =
@@ -63,9 +64,12 @@ type Panel =
   | 'gift'
   | 'menu'
   | 'remove'
+  | 'unsafeClear'
 type Snapshot = Selection & { time: number }
 const savedKey = 'bm.beats.1'
 const draftKey = 'bm.draft.1'
+const tourKey = 'bm.tips.1'
+type Tip = 'introPlay' | 'introEdit' | 'introSave'
 const signature = (b: Beat) => pack({ beat: b, note: '' })
 function read(key: string) {
   try {
@@ -83,7 +87,10 @@ function library(): Snapshot[] {
       )
     : []
 }
-type Selection = { beat: Beat; source?: Letter }
+// Keep a note across edits, but never carry it into another beat, even via undo.
+// The symbol and the note are both omitted from JSON storage.
+const workspace = Symbol('workspace')
+type Selection = { beat: Beat; source?: Letter; clearedAt?: number; [workspace]?: symbol }
 type Props = {
   t: Copy
   slug: string
@@ -101,6 +108,10 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
   const [original, compare] = useState(false)
   const [saved, setSaved] = useState<Snapshot[]>([])
   const [draft, setDraft] = useState<Selection>()
+  const [shareNote, setShareNote] = useState('')
+  const [intro, setIntro] = useState<Tip | null>(null)
+  const blank = b.grid.every((row) => row === silence)
+  const backup = blank && saved.find((item) => item.time === selection.clearedAt)
   const [remove, setRemove] = useState<number | null>(null)
   const [playing, showPlay] = useState(false),
     [step, light] = useState(-1)
@@ -136,6 +147,12 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     window.clearTimeout(toastId.current)
     toastId.current = window.setTimeout(() => notify(null), 3100)
   }, [])
+  function finishIntro() {
+    setIntro(null)
+    try {
+      localStorage.setItem(tourKey, 'true')
+    } catch {}
+  }
   function engine() {
     if (!audio.current) {
       audio.current = new Engine()
@@ -149,19 +166,25 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     audio.current?.stop()
     light(-1)
   }
-  function start(beat: Beat, restart = true) {
+  function start(beat: Beat, restart = true, event: 'play' | 'listen' = 'play') {
     try {
       running.current = true
       showPlay(true)
       const ctx = engine()
       const playback = ctx.play(beat, restart)
       const version = ctx.revision
-      void playback.catch(() => {
-        if (ctx.revision === version) {
-          stop()
-          say('error')
-        }
-      })
+      void playback
+        .then(() => {
+          if (ctx.revision !== version) return
+          track(event)
+          if (event === 'play') setIntro((step) => (step === 'introPlay' ? 'introEdit' : step))
+        })
+        .catch(() => {
+          if (ctx.revision === version) {
+            stop()
+            say('error')
+          }
+        })
     } catch {
       stop()
       say('error')
@@ -177,8 +200,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
       say('empty')
       return
     }
-    start(song)
-    track(panel === 'gift' ? 'listen' : 'play')
+    start(song, true, panel === 'gift' ? 'listen' : 'play')
   }
   function hear(row: number, soft = false) {
     if (running.current) return
@@ -200,13 +222,36 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     open(null)
   }
   function archive(entry: Selection) {
+    if (entry.beat.grid.every((row) => row === silence)) return
     const items = library()
     const id = signature(entry.beat)
-    if (entry.beat.grid.every((row) => row === silence) || items.some((item) => signature(item.beat) === id))
-      return
-    items.unshift({ ...entry, time: Date.now() })
+    const existing = items.find((item) => signature(item.beat) === id)
+    if (existing) return existing.time
+    const time = Math.max(Date.now(), (items[0]?.time ?? 0) + 1)
+    items.unshift({ beat: entry.beat, source: entry.source, time })
     localStorage.setItem(savedKey, JSON.stringify(items))
     setSaved(items)
+    return time
+  }
+  function clearBeat(withBackup = true) {
+    let clearedAt: number | undefined
+    if (withBackup) {
+      try {
+        clearedAt = archive(selection)
+      } catch {
+        open('unsafeClear')
+        return
+      }
+    }
+    close()
+    stop()
+    finishIntro()
+    replace({
+      beat: { ...b, grid: b.grid.map(() => silence), muted: 0 },
+      source,
+      clearedAt,
+      [workspace]: Symbol(),
+    })
   }
   function persist(next: Selection) {
     try {
@@ -222,6 +267,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
   function install(next: Selection, write = true, restart = false) {
     const mixer = panel === 'mixer' && next.beat.muted === current.current.beat.muted
     if (!mixer) setSolo(-1)
+    if (next[workspace] !== current.current[workspace]) setShareNote('')
     select(next)
     current.current = next
     compare(false)
@@ -231,7 +277,8 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
   function replace(next: Selection, key?: string, restart = false) {
     const h = history.current,
       now = performance.now()
-    if (!key || h.key !== key || now - h.time > 800) h.past = [...h.past.slice(-79), current.current]
+    if (!key || h.key !== key || (!key.startsWith('paint') && now - h.time > 800))
+      h.past = [...h.past.slice(-79), current.current]
     h.key = key
     h.time = now
     h.future = []
@@ -239,8 +286,17 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
   }
   function edit(beat: Beat, key?: string) {
     if (original) return
-    replace({ ...current.current, beat }, key)
+    replace(
+      {
+        ...current.current,
+        beat,
+        clearedAt: beat.grid.every((row) => row === silence) ? current.current.clearedAt : undefined,
+      },
+      key,
+    )
+    setIntro((step) => step && 'introSave')
     track('edit')
+    if (source) track('remix_edit')
   }
   function undo(redo = false) {
     const h = history.current
@@ -267,6 +323,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     }
     try {
       archive(selection)
+      finishIntro()
       say('local')
       track('save')
     } catch {
@@ -277,6 +334,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     try {
       if (remove === null) {
         localStorage.removeItem(draftKey)
+        setShareNote('')
         setDraft(undefined)
         stop()
         install({ beat: presets[initial] }, false)
@@ -300,7 +358,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
         return false
       }
     }
-    replace(next, undefined, true)
+    replace({ ...next, [workspace]: Symbol() }, undefined, true)
     close()
     setSolo(-1)
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -322,7 +380,8 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     }
     close()
     setSolo(-1)
-    replace({ beat, source: { beat: letters.beat, note: '' } })
+    finishIntro()
+    replace({ beat, source: { beat: letters.beat, note: '' }, [workspace]: Symbol() })
     if (wasPlaying) start(beat)
     track('remix')
   }
@@ -335,6 +394,8 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
       compare(false)
       if (running.current) start(b, false)
     }
+    if (kind === 'share') finishIntro()
+    notify(null)
     open(kind)
   }
   function switchAB(next: boolean) {
@@ -350,21 +411,25 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
   }
   useEffect(() => {
     document.documentElement.dataset.ready = 'true'
+    track('visit')
     const last = read(draftKey)
+    const items = library()
+    if (!last && !items.length && !read(tourKey) && !location.hash.startsWith('#beat=')) setIntro('introPlay')
     if (last && validBeat(last.beat)) {
       const entry = {
         beat: last.beat,
+        clearedAt: last.clearedAt,
         source: validBeat(last.source?.beat) ? { beat: last.source.beat, note: '' } : undefined,
       }
       setDraft(entry)
-      track('return')
       if (!slug || last.slug === slug) {
+        track('draft_loaded')
         editingDraft.current = true
         current.current = entry
         select(entry)
       }
     }
-    setSaved(library())
+    setSaved(items)
     function load() {
       if (!location.hash.startsWith('#beat=')) return
       const message = unpack(location.hash)
@@ -374,6 +439,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
         incoming(message)
         open('gift')
         track('open')
+        if (message.beat.generation > 0) track('reply_open')
       } else say('invalid')
     }
     function storage(e: StorageEvent) {
@@ -386,6 +452,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
             next
               ? {
                   beat: next.beat,
+                  clearedAt: next.clearedAt,
                   source: validBeat(next.source?.beat) ? { beat: next.source.beat, note: '' } : undefined,
                 }
               : undefined,
@@ -476,7 +543,6 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
   function tryPattern() {
     if (!choosePreset(initial)) return
     if (!running.current) start(pattern)
-    track('play')
   }
   const playIcon = playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />
   const buttons = (
@@ -513,6 +579,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
         gift: t.gift,
         menu: 'beatmaker',
         remove: remove === null ? t.eraseAsk : t.removeAsk,
+        unsafeClear: t.unsafeClear,
       }[panel]
     : null
   return (
@@ -543,7 +610,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
       </header>
       <main className="wrap" id="main">
         <section className="hero">
-          <img className="art" alt="" fetchPriority="high" src={cover(b.cover)} data-cat={b.cover === 0} />
+          <HeroCover index={b.cover} />
           <div className="hero-copy">
             <div className={'genre' + (playing ? ' moving' : '')} dir="ltr">
               <span className="meter" aria-hidden="true">
@@ -556,6 +623,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
             <div className="song">
               <h1 title={b.name} dir="auto">
                 {b.name}
+                <span className="sr-only"> · {guideTitle}</span>
               </h1>
               <Icon title={t.rename} disabled={original} onClick={name}>
                 <Pencil />
@@ -686,21 +754,37 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
               <Dices />
               <span>{t.random}</span>
             </button>
-            <Icon
-              className="clear"
-              disabled={original}
-              title={t.clear}
-              onClick={() => {
-                stop()
-                edit({ ...b, grid: b.grid.map(() => silence), muted: 0 })
-                setSolo(-1)
-              }}
-            >
+            <Icon className="clear" disabled={original || blank} title={t.clear} onClick={() => clearBeat()}>
               <Trash2 />
             </Icon>
           </div>
           <Grid
             t={t}
+            guidance={
+              !original &&
+              (backup ? (
+                <div className="guidance restore" role="status">
+                  {t.cleared}
+                  <button onClick={() => choose({ beat: backup.beat, source: backup.source })}>
+                    <Undo2 />
+                    {t.restoreBeat}
+                  </button>
+                </div>
+              ) : (
+                intro &&
+                !blank && (
+                  <div className="guidance">
+                    <span aria-hidden="true" className="progress">
+                      {['introPlay', 'introEdit', 'introSave'].indexOf(intro) + 1} / 3
+                    </span>
+                    <span role="status">{t[intro]}</span>
+                    <Icon title={t.dismissIntro} onClick={finishIntro}>
+                      <X />
+                    </Icon>
+                  </div>
+                )
+              ))
+            }
             readOnly={original || panel === 'mixer'}
             b={view}
             step={step}
@@ -714,7 +798,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
           <div className="collection">
             {styles.map(([slug, genre, name], i) => (
               <a href={pathFor('beats/' + slug)} key={slug} className="tile">
-                <img loading="lazy" alt="" src={cover(i)} />
+                <LibraryCover index={i} />
                 <div>
                   <strong>{genre}</strong>
                   <small>
@@ -779,7 +863,17 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
               </button>
             </div>
           )}
-          {panel === 'share' && <Share b={b} t={t} step={step} playing={playing} play={play} />}
+          {panel === 'share' && (
+            <Share
+              b={b}
+              t={t}
+              step={step}
+              playing={playing}
+              play={play}
+              note={shareNote}
+              setNote={setShareNote}
+            />
+          )}
           {panel === 'export' && <Export b={b} t={t} engine={engine} />}
           {panel === 'gift' && letters && (
             <div className="stack gift">
@@ -799,8 +893,15 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
           )}
           {panel === 'help' && (
             <div className="stack help">
+              <div className="gesture-guide">
+                <h3>{t.gestures}</h3>
+                <p>{t.tapHint}</p>
+                <p>{t.drawHint}</p>
+                <p>{t.holdHint}</p>
+                <p className="page-hint">{t.pageHint}</p>
+              </div>
               <p>{t.lesson}</p>
-              <p>{t.sound}</p>
+              <p className="desktop-hint">{t.sound}</p>
               <p>{t.swingTip}</p>
               <p>{t.saveHelp}</p>
               {[
@@ -811,7 +912,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
                 [t.save, '⌘ / Ctrl + S'],
                 [t.kit, '1 – 6'],
               ].map(([a, k]) => (
-                <div className="between" key={k}>
+                <div className="between desktop-hint" key={k}>
                   {a}
                   <kbd>{k}</kbd>
                 </div>
@@ -859,7 +960,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
                     } else choosePreset(i)
                   }}
                 >
-                  <img src={cover(i)} alt="" />
+                  <img src={thumbnail(i)} alt="" />
                   <div>
                     <strong>{name}</strong>
                     {panel === 'presets' && (
@@ -910,6 +1011,19 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
               ))}
             </div>
           )}
+          {panel === 'unsafeClear' && (
+            <div className="stack">
+              <p>{t.unsafeHint}</p>
+              <div className="actions">
+                <button className="btn" onClick={close}>
+                  {t.cancel}
+                </button>
+                <button className="btn danger" onClick={() => clearBeat(false)}>
+                  {t.clear}
+                </button>
+              </div>
+            </div>
+          )}
           {panel === 'remove' && (
             <div className="actions">
               <button className="btn" onClick={() => open('saved')}>
@@ -946,7 +1060,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
               {saved.map(({ beat, source, time }) => (
                 <div className="saved-row" key={time}>
                   <button onClick={() => choose({ beat, source })}>
-                    <img alt="" src={cover(beat.cover)} />
+                    <img alt="" src={thumbnail(beat.cover)} />
                     <span dir="auto">
                       {beat.name}
                       <small>

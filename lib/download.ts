@@ -1,5 +1,6 @@
-import { type Beat, instruments, cover, styles, colors } from './beat'
+import { type Beat, instruments, cover, styles, colors, audible } from './beat'
 import { type Engine, render, wav, midi } from './drum-audio'
+import type { Copy } from './locales'
 
 function save(file: Blob, filename: string) {
   const url = URL.createObjectURL(file)
@@ -31,15 +32,75 @@ export async function exportFile(format: 'mix' | 'stems' | 'pattern', beat: Beat
     save(new Blob([new Uint8Array(zipSync(files, { level: 1 }))], { type: 'application/zip' }), name + '.zip')
   }
 }
-export async function card(b: Beat, note: string, url: string, gift: string) {
+async function drawVerifiedCode(c: CanvasRenderingContext2D, url: string) {
+  const [qr, { default: decode }] = await Promise.all([import('qrcode'), import('jsqr')])
+  // Leave four blank modules on every edge and align every module to whole pixels.
+  const margin = 4
+  const options = { margin, errorCorrectionLevel: 'M' as const }
+  const symbol = qr.create(url, options)
+  const scale = Math.floor(364 / (symbol.modules.size + 2 * margin))
+  const { width, height } = c.canvas
+  // Test the final composition. Other features on the card can confuse a scanner.
+  const masks = new Set([symbol.maskPattern, 0, 3, 6] as const)
+  for (const maskPattern of masks) {
+    const code = await qr.toCanvas(url, { ...options, scale, maskPattern })
+    c.drawImage(code, 840 - (code.width >> 1), 1138 - (code.height >> 1))
+    const pixels = c.getImageData(0, 0, width, height)
+    if (decode(pixels.data, width, height, { inversionAttempts: 'dontInvert' })?.data === url) return true
+  }
+  return false
+}
+
+function drawTextBlock(c: CanvasRenderingContext2D, message: string, kind: 'title' | 'note') {
+  const title = kind === 'title'
+  const width = title ? 948 : 558
+  const height = title ? 100 : 200
+  // Keep short paragraphs and wrap long words without splitting emoji or CJK characters.
+  const text = message.split(/\n+/).length > 4 ? message.replace(/\s+/g, ' ') : message.replace(/\n+/g, '\n')
+  const words = [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(text)]
+  const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  for (let size = title ? 80 : 44; size >= 14; size--) {
+    c.font = title
+      ? '800 ' + size + 'px "Manrope Variable",sans-serif'
+      : '600 ' + size + 'px "Inter Variable",sans-serif'
+    const lines: string[] = []
+    let line = ''
+    for (const { segment: word } of words) {
+      if (line && (word === '\n' || c.measureText(line + word).width > width)) {
+        lines.push(line.trimEnd())
+        line = ''
+      }
+      if (!line && !word.trim()) continue
+      if (c.measureText(word).width <= width) {
+        line += word
+        continue
+      }
+      for (const { segment: s } of graphemes.segment(word)) {
+        if (line && c.measureText(line + s).width > width) {
+          lines.push(line)
+          line = ''
+        }
+        line += s
+      }
+    }
+    lines.push(line)
+    const leading = Math.ceil(size * 1.25)
+    const block = lines.length * leading
+    if (block > height && size > 14) continue
+    const y = title ? 494 + Math.floor((height - block) / 2) : 974
+    lines.forEach((line, i) => c.fillText(line, 66, y + size + i * leading, width))
+    return
+  }
+}
+
+export async function card(b: Beat, note: string, url: string, t: Pick<Copy, 'gift' | 'scanCard'>) {
   const artwork = new Image()
   artwork.src = cover(b.cover)
-  const [qr] = await Promise.all([import('qrcode'), artwork.decode(), document.fonts.ready])
-  const code = await qr.toCanvas(url, { margin: 4, width: 300, errorCorrectionLevel: 'M' })
+  await Promise.all([artwork.decode(), document.fonts.ready])
   const canvas = document.createElement('canvas')
   canvas.width = 1080
   canvas.height = 1350
-  const c = canvas.getContext('2d')!
+  const c = canvas.getContext('2d', { willReadFrequently: true })!
   c.fillStyle = '#141321'
   c.fillRect(0, 0, 1080, 1350)
   const w = (artwork.width / artwork.height) * 600
@@ -53,12 +114,11 @@ export async function card(b: Beat, note: string, url: string, gift: string) {
   c.font = 'bold 32px "Inter Variable",sans-serif'
   c.fillText(styles[b.style][1].toUpperCase() + '   ·   ' + b.bpm + ' BPM', 66, 476)
   c.fillStyle = 'white'
-  c.font = '800 80px "Manrope Variable",sans-serif'
-  c.fillText(b.name, 64, 574, 948)
+  drawTextBlock(c, b.name, 'title')
   b.grid.forEach((line, r) => {
     for (let i = 0; i < 16; i++) {
       c.fillStyle = line[i] === '0' ? '#302f40' : colors[r]
-      c.globalAlpha = b.muted & (1 << r) ? 0.25 : line[i] === '2' ? 0.55 : 1
+      c.globalAlpha = (audible(b, r) ? 1 : 0.28) * (line[i] === '2' ? 0.5 : 1)
       c.beginPath()
       c.roundRect(66 + i * 59.6, 631 + r * 53, 51, 44, 8)
       c.fill()
@@ -66,39 +126,18 @@ export async function card(b: Beat, note: string, url: string, gift: string) {
   })
   c.globalAlpha = 1
   c.fillStyle = '#efeaff'
-  const message = note || gift
-  const lines: string[] = []
-  // Measure graphemes so a long word, an emoji or a CJK message won't be clipped.
-  const words = [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(message)]
-  const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-  let size = 44
-  do {
-    c.font = '600 ' + size + 'px "Inter Variable",sans-serif'
-    lines.length = 0
-    let line = ''
-    for (const { segment: word } of words) {
-      if (line && c.measureText(line + word).width > 632) {
-        lines.push(line.trimEnd())
-        line = ''
-      }
-      if (!line && !word.trim()) continue
-      for (const { segment: s } of graphemes.segment(word)) {
-        if (line && c.measureText(line + s).width > 632) {
-          lines.push(line)
-          line = ''
-        }
-        line += s
-      }
-    }
-    lines.push(line)
-    size--
-  } while (lines.length * (size + 11) > 200 && size > 14)
-  lines.forEach((line, i) => c.fillText(line, 66, 1030 + i * (size + 11), 632))
+  drawTextBlock(c, note || t.gift, 'note')
   c.fillStyle = '#bfabff'
-  c.font = '800 43px "Manrope Variable",sans-serif'
-  c.fillText('beatmaker', 66, 1274)
-  c.imageSmoothingEnabled = false
-  c.drawImage(code, 730, 989, 300, 300)
+  c.font = '750 38px "Inter Variable",sans-serif'
+  c.fillText(t.scanCard + '  →', 66, 1230, 558)
+  c.fillStyle = '#efeaff'
+  c.font = '800 36px "Manrope Variable",sans-serif'
+  c.fillText('beatmaker', 66, 1290, 196)
+  c.fillStyle = '#bab6d2'
+  c.font = '500 29px "Inter Variable",sans-serif'
+  c.fillText('·  ' + new URL(url).hostname, 282, 1289, 342)
+  if (!(await drawVerifiedCode(c, url))) return false
   const blob = await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej()), 'image/png'))
   save(blob, base(b) + '.png')
+  return true
 }

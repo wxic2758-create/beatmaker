@@ -59,9 +59,16 @@ export function Share({
   play,
   playing,
   step,
-}: PreviewProps & { t: Strings; play: () => void; playing: boolean }) {
-  const [note, set] = useState(''),
-    [state, status] = useState<'copied' | 'failed' | 'busy' | null>(null)
+  note,
+  setNote,
+}: PreviewProps & {
+  t: Strings
+  play: () => void
+  playing: boolean
+  note: string
+  setNote: (value: string) => void
+}) {
+  const [state, status] = useState<'copied' | 'failed' | 'busy' | 'cardError' | null>(null)
   const field = useRef<HTMLInputElement>(null)
   const suggestions = [
     [t.noteForYou, t.forYouText],
@@ -69,11 +76,11 @@ export function Share({
     [t.noteChallenge, b.generation ? t.replyText : t.challengeText],
   ]
   function changeNote(value: string) {
-    set(value)
+    setNote(value)
     status(null)
   }
-  // The public page supplies the matching cover to social crawlers. Personal data stays in the fragment.
-  const url = location.origin + pathFor('beats/' + styles[b.cover][0]) + pack({ beat: b, note: note.trim() })
+  // The public page describes the genre. The chosen artwork and message stay in the fragment.
+  const url = location.origin + pathFor('beats/' + styles[b.style][0]) + pack({ beat: b, note: note.trim() })
   async function share(mode: 'copy' | 'native' | 'poster') {
     status(null)
     try {
@@ -90,11 +97,14 @@ export function Share({
         status('copied')
       } else {
         status('busy')
-        await (await import('@/lib/download')).card(b, note.trim(), url, t.gift)
+        const saved = await (await import('@/lib/download')).card(b, note.trim(), url, t)
+        if (!saved) {
+          status('cardError')
+          return
+        }
         status(null)
       }
       track(mode === 'poster' ? 'card' : mode === 'copy' ? 'copy' : 'share')
-      if (b.generation) track('reply')
     } catch (e) {
       if ((e as Error).name !== 'AbortError') status('failed')
     }
@@ -109,7 +119,10 @@ export function Share({
       </div>
       <label>
         {t.note}
-        <input
+        <textarea
+          className="share-note"
+          rows={3}
+          disabled={state === 'busy'}
           dir="auto"
           maxLength={120}
           value={note}
@@ -121,6 +134,7 @@ export function Share({
         {suggestions.map(([label, text]) => (
           <button
             key={label}
+            disabled={state === 'busy'}
             aria-pressed={note === text}
             onClick={() => changeNote(note === text ? '' : text)}
           >
@@ -141,7 +155,7 @@ export function Share({
       </div>
       <p>{t.shareInfo}</p>
       <div className="actions">
-        <button className="btn primary" onClick={() => share('copy')}>
+        <button className="btn primary" disabled={state === 'busy'} onClick={() => share('copy')}>
           {state === 'copied' ? <Check /> : <Copy />}
           {state === 'copied' ? t.copied : t.copy}
         </button>
@@ -150,13 +164,13 @@ export function Share({
           {t.poster}
         </button>
         {typeof navigator.share === 'function' && (
-          <button className="btn" onClick={() => share('native')}>
+          <button className="btn" disabled={state === 'busy'} onClick={() => share('native')}>
             <Share2 />
             {t.share}
           </button>
         )}
       </div>
-      {state === 'failed' && <p role="alert">{t.failed}</p>}
+      {(state === 'failed' || state === 'cardError') && <p role="alert">{t[state]}</p>}
     </div>
   )
 }

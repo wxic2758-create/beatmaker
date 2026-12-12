@@ -1,5 +1,15 @@
 import t from '@/i18n/en.json'
-import { heading, description, patternTip, info, patterns, origin, type Info } from '@/lib/site'
+import {
+  heading,
+  description,
+  patternTip,
+  patternLesson,
+  patternLength,
+  info,
+  patterns,
+  origin,
+  type Info,
+} from '@/lib/site'
 import { pathFor } from '@/lib/locales'
 import { styles } from '@/lib/beat'
 import Studio from './Studio'
@@ -13,9 +23,12 @@ export default function Page({ slug }: { slug: string }) {
   const tool = !slug || index >= 0
   const name = heading(t, slug)
   const faqs = [
-    [t.how, t.lesson],
+    index >= 0
+      ? [t.patternHow.replace('{style}', styles[index][1]), patternLesson(t, index)]
+      : [t.how, t.lesson],
+    [t.generateHow, t.generateTip],
     [t.swingHow, t.swingTip],
-    [t.length, t.bar],
+    [t.length, index >= 0 ? patternLength(t, index) : t.bar],
     [t.files, t.fileTip],
     [t.storage, t.storageTip],
     [t.shareHow, t.shareTip],

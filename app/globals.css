@@ -1910,3 +1910,101 @@ dialog .toast {
     gap: 12px;
   }
 }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.stack textarea.share-note {
+  height: auto;
+  min-height: 72px;
+  line-height: 1.4;
+  padding: 10px 12px;
+}
+.gift blockquote {
+  white-space: pre-line;
+}
+.guidance {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+  color: #e3d9ff;
+}
+.guidance .progress {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tips .guidance .icon {
+  margin: 0;
+  color: var(--dim);
+}
+.tips .guidance .icon svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+.tips .restore button {
+  min-height: 32px;
+  border-radius: 7px;
+  background: #b79aff21;
+  padding-inline: 11px;
+  font-weight: 650;
+  color: var(--bright);
+}
+.tips .gesture-help,
+.gesture-guide,
+.page-hint {
+  display: none;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .tips .keyboard-help,
+  .help .desktop-hint,
+  .tips .soft-tip {
+    display: none;
+  }
+  .tips .gesture-help {
+    display: inline-flex;
+  }
+  .gesture-guide {
+    display: grid;
+    gap: 6px;
+  }
+  .gesture-guide h3 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--bright);
+  }
+  .tips > button {
+    height: 40px;
+    min-width: 80px;
+  }
+}
+@media (max-width: 760px) {
+  .page-hint {
+    display: block;
+  }
+  .tips {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: 4px;
+  }
+  .guidance {
+    width: 100%;
+    min-height: 40px;
+    padding-block: 2px;
+    border-bottom: 1px solid var(--edge);
+  }
+  .tips .restore button {
+    min-height: 38px;
+    margin-inline-start: auto;
+  }
+  .tips .guidance .icon {
+    margin-inline-start: auto;
+  }
+}

@@ -7,23 +7,26 @@ import {
   SlidersHorizontal,
   MousePointer2,
   Keyboard,
+  Hand,
   Check,
 } from 'lucide-react'
 import { kits, changeStep, colors, instruments, type Beat } from '@/lib/beat'
 import type { Copy } from '@/lib/locales'
 import { Drum, Icon } from './ui'
+import './grid-touch.css'
 
 type Props = {
   t: Copy
   readOnly: boolean
   b: Beat
   step: number
+  guidance?: React.ReactNode
   edit: (b: Beat, group?: string) => void
   hear: (row: number, soft?: boolean) => void
   open: (m: 'help' | 'mixer') => void
 }
 const steps = Array.from({ length: 16 }, (_, i) => i)
-export default function Grid({ t, readOnly, b, step, edit, hear, open }: Props) {
+export default function Grid({ t, readOnly, b, step, guidance, edit, hear, open }: Props) {
   const kitNames = kits.map((k) => k + ' Kit')
   const [page, setPage] = useState(0)
   const [kitMenu, setMenu] = useState(false)
@@ -38,6 +41,7 @@ export default function Grid({ t, readOnly, b, step, edit, hear, open }: Props) 
     value: string
     key: string
     timer?: number
+    pending?: { x: number; y: number }
   }>(null)
   function end() {
     if (gesture.current) clearTimeout(gesture.current.timer)
@@ -46,6 +50,7 @@ export default function Grid({ t, readOnly, b, step, edit, hear, open }: Props) 
   useEffect(() => {
     function away(e: Event) {
       if (!menu.current?.contains(e.target as Node)) setMenu(false)
+      if (gesture.current) end()
     }
     function esc(e: KeyboardEvent) {
       if (e.key === 'Escape') setMenu(false)
@@ -53,38 +58,49 @@ export default function Grid({ t, readOnly, b, step, edit, hear, open }: Props) 
     window.addEventListener('pointerup', end)
     window.addEventListener('pointercancel', end)
     window.addEventListener('blur', end)
-    document.addEventListener('pointerdown', away)
+    document.addEventListener('pointerdown', away, true)
     document.addEventListener('keydown', esc)
     return () => {
       end()
       window.removeEventListener('pointerup', end)
       window.removeEventListener('pointercancel', end)
       window.removeEventListener('blur', end)
-      document.removeEventListener('pointerdown', away)
+      document.removeEventListener('pointerdown', away, true)
       document.removeEventListener('keydown', esc)
     }
-  }, [])
-  function write(row: number, col: number, value: string, key?: string) {
+  }, [page, readOnly])
+  function write(row: number, col: number, value: string, key?: string, from = col) {
     const beat = current.current
-    if (beat.grid[row][col] === value) return
-    current.current = changeStep(beat, row, col, value)
-    edit(current.current, key)
+    let next = beat
+    for (let i = Math.min(from, col); i <= Math.max(from, col); i++) {
+      if (next.grid[row][i] !== value) next = changeStep(next, row, i, value)
+    }
+    if (beat === next) return
+    current.current = next
+    edit(next, key)
     if (value !== '0' && !(beat.muted & (1 << row))) hear(row, value === '2')
   }
   function paint(e: React.PointerEvent) {
     const g = gesture.current
-    if (!g || e.pointerId !== g.id) return
+    if (readOnly || !g || e.pointerId !== g.id) return
+    // Let a vertical swipe scroll the page without sounding or changing the first pad.
+    if (g.pending) {
+      const dx = Math.abs(e.clientX - g.pending.x)
+      const dy = Math.abs(e.clientY - g.pending.y)
+      if (Math.max(dx, dy) < 8) return
+      if (dy >= dx) return end()
+      clearTimeout(g.timer)
+      g.pending = undefined
+      write(g.row, g.col, g.value, g.key)
+    }
     const target = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null
     if (!target?.classList.contains('pad')) return
     const row = Number(target.dataset.track),
       col = Number(target.dataset.step) - 1
     if (g.row === row && g.col === col) return
+    if (e.pointerType === 'touch' && row !== g.row) return
     clearTimeout(g.timer)
-    if (g.row === row) {
-      const d = Math.sign(col - g.col)
-      for (let i = g.col + d; i !== col; i += d) write(row, i, g.value, g.key)
-    }
-    write(row, col, g.value, g.key)
+    write(row, col, g.value, g.key, g.row === row ? g.col : col)
     g.row = row
     g.col = col
   }
@@ -94,7 +110,19 @@ export default function Grid({ t, readOnly, b, step, edit, hear, open }: Props) 
   }
   return (
     <>
-      <div className="seq" data-page={page} onPointerMove={paint} dir="ltr">
+      <div
+        className="seq"
+        data-page={page}
+        onPointerMove={paint}
+        onPointerUp={(e) => {
+          const g = gesture.current
+          if (!g || g.id !== e.pointerId) return
+          if (g.pending && !readOnly) write(g.row, g.col, g.value, g.key)
+          end()
+        }}
+        onLostPointerCapture={end}
+        dir="ltr"
+      >
         <div className="seq-head">
           <div className="kit" ref={menu}>
             <button
@@ -187,15 +215,25 @@ export default function Grid({ t, readOnly, b, step, edit, hear, open }: Props) 
                       onFocus={() => setFocus(r * 16 + i)}
                       onContextMenu={(e) => e.preventDefault()}
                       onPointerDown={(e) => {
-                        if (readOnly || e.button !== 0 || gesture.current) return
-                        e.currentTarget.setPointerCapture(e.pointerId)
+                        if (readOnly || e.button !== 0 || !e.isPrimary || gesture.current) return
+                        const touch = e.pointerType === 'touch'
+                        // Touch pointers already have implicit capture on the initial pad.
+                        if (!touch) e.currentTarget.setPointerCapture(e.pointerId)
                         const key = 'paint' + e.timeStamp
                         const value = e.shiftKey ? (v === '2' ? '0' : '2') : v === '0' ? '1' : '0'
-                        gesture.current = { id: e.pointerId, row: r, col: i, key, value }
-                        write(r, i, value, key)
+                        gesture.current = {
+                          id: e.pointerId,
+                          row: r,
+                          col: i,
+                          key,
+                          value,
+                          pending: touch ? { x: e.clientX, y: e.clientY } : undefined,
+                        }
+                        if (!touch) write(r, i, value, key)
                         if (!e.shiftKey)
                           gesture.current.timer = window.setTimeout(() => {
                             if (gesture.current) {
+                              gesture.current.pending = undefined
                               gesture.current.value = '2'
                               write(r, i, '2', key)
                             }
@@ -234,20 +272,28 @@ export default function Grid({ t, readOnly, b, step, edit, hear, open }: Props) 
         })}
       </div>
       <div className="tips">
-        <span>
-          <MousePointer2 size={16} />
-          {t.hint}
-        </span>
-        <span className="soft-tip">
-          <kbd>Shift</kbd> + <MousePointer2 size={15} /> {t.shift}
-        </span>
+        {guidance || (
+          <>
+            <span>
+              <MousePointer2 size={16} />
+              {t.hint}
+            </span>
+            <span className="soft-tip">
+              <kbd>Shift</kbd> + <MousePointer2 size={15} /> {t.shift}
+            </span>
+          </>
+        )}
         <button disabled={readOnly} onClick={() => open('mixer')}>
           <SlidersHorizontal />
           {t.mixer}
         </button>
-        <button onClick={() => open('help')}>
+        <button className="keyboard-help" onClick={() => open('help')}>
           <Keyboard />
           {t.keys}
+        </button>
+        <button className="gesture-help" onClick={() => open('help')}>
+          <Hand />
+          {t.gestures}
         </button>
       </div>
     </>

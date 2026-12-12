@@ -1,4 +1,4 @@
-import { styles, presets } from './beat'
+import { styles, presets, kits, instruments, type Beat } from './beat'
 import t from '@/i18n/en.json'
 import { pathFor, type Copy } from './locales'
 import type { Metadata } from 'next'
@@ -13,8 +13,37 @@ export function heading(t: Copy, slug: string) {
   const i = patterns.indexOf(slug)
   return i >= 0 ? t.styleTitle.replace('{style}', styles[i][1]) : slug ? t[slug as Info] : t.seo
 }
+function hitSteps(t: Copy, beat: Beat, drum: 'kick' | 'snare') {
+  const steps = Array.from(beat.grid[instruments.indexOf(drum)], (hit, i) => {
+    const step = String(i + 1)
+    return hit === '0' ? '' : hit === '2' ? t.softStep.replace('{step}', step) : step
+  }).filter(Boolean)
+  return (steps.length === 1 ? 'step ' : 'steps ') + new Intl.ListFormat('en').format(steps)
+}
 export function patternTip(t: Copy, index: number) {
-  return t[`${styles[index][0]}Tip` as const]
+  const id = styles[index][0]
+  const beat = presets[index]
+  const tip = t[`${id}Tip` as const]
+  if (id === 'disco') {
+    const hats = beat.grid[instruments.indexOf('hat')]
+    const counts = [0, 4, 8, 12].map((start) => hats.slice(start, start + 4).replaceAll('0', '').length)
+    return tip.replace('{counts}', new Intl.ListFormat('en').format(counts.map(String)))
+  }
+  if (id === 'trap') return tip.replace('{snare}', hitSteps(t, beat, 'snare'))
+  return tip.replace('{swing}', String(beat.swing))
+}
+export function patternLesson(t: Copy, index: number) {
+  const beat = presets[index]
+  return t.patternLesson
+    .replace('{kit}', kits[beat.kit])
+    .replace('{bpm}', String(beat.bpm))
+    .replace('{swing}', String(beat.swing))
+    .replace('{kick}', hitSteps(t, beat, 'kick'))
+    .replace('{snare}', hitSteps(t, beat, 'snare'))
+}
+export function patternLength(t: Copy, index: number) {
+  const { bpm } = presets[index]
+  return t.patternLength.replace('{bpm}', String(bpm)).replace('{seconds}', (240 / bpm).toFixed(2))
 }
 export function description(t: Copy, slug: string) {
   const i = patterns.indexOf(slug)
@@ -32,10 +61,12 @@ export function description(t: Copy, slug: string) {
   )
 }
 export function metadata(slug: string): Metadata {
-  const title = heading(t, slug) + ' | beatmaker',
-    url = origin + pathFor(slug)
+  const i = patterns.indexOf(slug)
+  const name = slug === 'beats/lofi' ? t.lofiTitle : heading(t, slug)
+  const title = name + (i >= 0 ? ' · ' + presets[i].bpm + ' BPM' : '') + ' | beatmaker'
+  const url = origin + pathFor(slug)
   const desc = description(t, slug)
-  const image = origin + '/social/' + styles[Math.max(0, patterns.indexOf(slug))][0] + '.jpg'
+  const image = origin + '/social/' + styles[Math.max(0, i)][0] + '.jpg'
   return {
     title,
     description: desc,
