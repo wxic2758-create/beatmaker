@@ -8,17 +8,23 @@
     {
       "id": "method",
       "title": "How the audio is made",
-      "body": "Your drum pattern and tempo tell the browser when to play each recorded hit. It uses that same timing to render the loop for download."
+      "body": "The [drum machine](/) divides a bar into sixteen steps. Each lit step starts one recording. Play beat repeats the mixed bar, and Export WAV saves that same bar as audio.",
+      "items": [
+        {
+          "title": "The recordings",
+          "body": "Sound_Bar_KK released AD Kick.wav, AD Snare.wav and AD Hat.wav in [ONE SHOT DRUMS](https://freesound.org/people/Sound_Bar_KK/packs/38240/) under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). We use MP3 versions and adjust the levels so the three drums work together."
+        }
+      ]
     },
     {
       "id": "boundaries",
       "title": "Where the tool stops",
-      "body": "Use the [drum machine](/) to make the percussion part, then take it to your own editor. This isn’t a place to record vocals or arrange a whole song."
+      "body": "Take the mixed loop to your editor to record vocals or arrange a song. You can change the drum hits here, but you can’t separate them again in the downloaded mix."
     },
     {
       "id": "owner",
       "title": "Who runs it",
-      "body": "beatmaker is an independent site run by its owner. Read the [privacy notice](/privacy/) for how it handles project and account data, or use the [contact form](/contact/) to ask about a drum recording."
+      "body": "An independent owner runs beatmaker. Ask about a recording through the [contact form](/contact/) or read [how drafts are stored](/privacy/)."
     }
   ],
   "schema": {

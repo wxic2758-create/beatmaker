@@ -1,4 +1,4 @@
-import {count} from './backend/metrics.mjs';
+import {events} from './backend/events.mjs';
 import {contact} from './backend/contact.mjs';
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -115,14 +115,17 @@ export function cacheControlFor(pathname, status) {
 export default {
   async fetch(request, env) {
     const url=new URL(request.url)
-    if(url.hostname==='www.freebeatstudio.com'){
-      url.hostname='freebeatstudio.com'
-      url.protocol='https:'
-      return Response.redirect(url.href,308)
+    if (env.SHIPSITE_ENVIRONMENT === 'production' && env.NEXT_PUBLIC_SITE_URL) {
+      const site = new URL(env.NEXT_PUBLIC_SITE_URL);
+      if (site.host !== url.host && (url.hostname.endsWith('.workers.dev') || url.hostname === 'www.' + site.hostname)) {
+        url.host = site.host;
+        url.protocol = 'https:';
+        return Response.redirect(url.href,301);
+      }
     }
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
-    const response = url.pathname === '/api/count' ? await count(request,env) : url.pathname === '/api/_site/contact' ? await contact(request,env) : await env.ASSETS.fetch(request);
+    const response = url.pathname === '/api/_site/events' ? await events(request,env) : url.pathname === '/api/_site/contact' ? await contact(request,env) : await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);

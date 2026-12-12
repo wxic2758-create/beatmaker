@@ -8,35 +8,35 @@
     {
       "id": "acceptable-use",
       "title": "Using the drum machine",
-      "body": "Free use doesn’t require an account or payment. Use the tool lawfully and don’t interfere with access for others or attempt to bypass paid access checks."
+      "body": "You can program and download loops from the [drum machine](/) without paying or creating an account. Use it lawfully. Don’t disrupt access for others or try to bypass access controls."
     },
     {
       "id": "subscriptions",
       "title": "Studio subscriptions",
-      "body": "Your subscription provides the features and limits on the [pricing page](/pricing/). Paid downloads require a valid subscription and an available paid export.",
+      "body": "Studio is planned, not on sale. The following terms would apply if subscriptions open. The [pricing page](/pricing/) lists the proposed features and limits. Paid downloads would require an active subscription and a remaining export allowance.",
       "items": [
         {
           "title": "Billing and renewal",
-          "body": "Hosted checkout shows the first charge, applicable tax and renewal terms before payment. Your subscription renews on the billing schedule you choose unless you cancel."
+          "body": "Hosted checkout will show your first charge, any tax and the renewal terms before you pay. A subscription renews on your chosen billing schedule unless you cancel."
         },
         {
           "title": "Cancellation",
-          "body": "Cancel before renewal to avoid the next charge. Access continues until the current paid period ends."
+          "body": "Cancel before renewal to avoid the next charge. You keep access until the end of the period you paid for."
         },
         {
           "title": "Refunds",
-          "body": "If we don’t deliver what you paid for, we’ll refund the payment. Use the [contact form](/contact/) with your receipt reference and a description of what was not delivered."
+          "body": "If we don’t deliver what you paid for, we’ll refund the payment. Send your receipt reference and a description of what was missing through the [contact form](/contact/)."
         }
       ]
     },
     {
       "id": "limits",
       "title": "Availability and termination",
-      "body": "The tool is provided as available, without a guarantee of uninterrupted use. We may suspend access for abuse or unlawful use.",
+      "body": "We provide the tool as available and can’t guarantee uninterrupted use. We may suspend access for abuse or unlawful use.",
       "items": [
         {
           "title": "Your rights",
-          "body": "Nothing in these terms limits consumer rights or liability that the law does not allow us to exclude."
+          "body": "Nothing here limits your consumer rights or excludes liability where the law prohibits it."
         }
       ]
     }

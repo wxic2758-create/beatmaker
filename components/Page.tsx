@@ -27,3 +27,9 @@ export default function Page({ slug }: { slug: string }) {
     />
   );
 }
+export function pageMeta(slug:string) {
+ const route=findRoute('/'+slug);
+ if(!route) notFound();
+ const {title,description}=pages[route.contentKey];
+ return {title:title || route.title,description:description || route.description};
+}

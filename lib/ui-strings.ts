@@ -18,8 +18,8 @@
 /** Every string the site's code uses, in the primary language. */
 const primary = {
  replyEmail:'Reply email',message:'Your message',send:'Send message',sending:'Sending…',sent:'Message received.',sendError:'Your message was not sent. Please try again.',
-  kick:'Kick', snare:'Snare', hat:'Closed hat', tempo:'Tempo (BPM)', beat:'Beat', step:'step', hint:'Tap steps to place drum hits.', empty:'Add a drum hit', tempoError:'Enter 40–240 BPM', error:'The kit could not load. Please try again.', loading:'Loading kit…', play:'Play beat', pause:'Pause', exportWav:'Export WAV',
-  // toolStart: "Start",
+  brand:'beatmaker',skip:'Skip to content',menu:'Menu',missing:'Page not found',back:'Open the drum machine',kick:'Kick', snare:'Snare', hat:'Closed hat', tempo:'Tempo (BPM)', beat:'Beat', step:'step', hint:'Tap steps to place drum hits.', empty:'Add a drum hit', tempoError:'Enter 40–240 BPM', error:'The kit could not load. Please try again.', loading:'Loading kit…', play:'Play beat', pause:'Pause', exportWav:'Export WAV',
+  example:'Load example', clear:'Clear pattern', undo:'Undo', draft:'Draft restored on this device.', noDraft:'Draft storage unavailable. Export before leaving.', save:'Download requested. Check your downloads or save the file from the preview.', gridName:'Drum steps', next:'Use arrow keys to move and Space to toggle a hit.', prepared:'WAV ready',
   // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
 } satisfies Record<string, string>;
 

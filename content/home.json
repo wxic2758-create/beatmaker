@@ -19,87 +19,87 @@
     {
       "id": "tool",
       "title": "Build your beat",
-      "body": "Give your drum hits a place in the bar.",
+      "body": "Choose where each drum lands in a four-beat bar.",
       "items": [
         {
           "title": "Empty pattern",
-          "body": "Place a hit to hear your first beat."
+          "body": "Tap a numbered pad to switch on a hit."
         },
         {
           "title": "Loading",
-          "body": "Getting the drum sounds ready."
+          "body": "Getting the three drum sounds ready."
         },
         {
           "title": "Exporting",
-          "body": "Preparing your loop."
+          "body": "Mixing one bar of audio."
         },
         {
           "title": "Export failed",
-          "body": "The export didn’t finish. Try again without starting over."
+          "body": "Try Play beat again to prepare the download without losing the pattern."
         },
         {
           "title": "Export ready",
-          "body": "Your loop is ready to save."
+          "body": "Download the WAV to keep this mix."
         }
       ]
     },
     {
       "id": "program-and-preview",
       "title": "Try a first groove",
-      "body": "Think of the step sequencer as a line of sixteen evenly spaced moments. Every fourth space marks a new beat; the spaces between are sixteenth notes.",
+      "body": "Count four beats out loud. Each group of four pads lasts one beat, so the numbers 1, 5, 9 and 13 fall on your count. On a phone, choose a beat above the rows to see its four steps.",
       "steps": [
         {
-          "title": "Give it a pulse",
-          "body": "Put a kick on steps 1 and 9. Those are beats one and three, the places you might tap your foot hardest in this pattern."
+          "title": "Set the backbeat",
+          "body": "Put a kick on steps 1 and 9. Add a snare on 5 and 13, then press Play beat. Listen for the low kick and the sharper snare taking turns. A lit pad plays every time the moving column reaches it."
         },
         {
-          "title": "Answer with the snare",
-          "body": "Use steps 5 and 13 for the snare. Add a closed hi-hat on every other step to hear what happens between the heavier hits."
+          "title": "Fill the space with hats",
+          "body": "Switch on the odd steps in the hat row. Each pair of hats now divides a beat in half. To hear this whole pattern without entering it by hand, choose Load example on an empty grid. You can edit every hit."
         },
         {
-          "title": "Change one thing",
-          "body": "Let it play for a few passes. Take away one hi-hat hit and listen for the gap before changing the tempo. That way you can tell which edit made the groove feel different."
+          "title": "Move a single hit",
+          "body": "Tap the kick on 9 to turn it off and put it on 10 instead. Leave the snare where it is. The extra space before that kick changes the feel without changing the tempo. Undo reverses the last pad edit."
         }
       ]
     },
     {
       "id": "export-and-reuse",
-      "title": "Check the loop seam",
-      "body": "Download a full one-bar WAV mix with the sounds and timing you heard. There’s no need to record playback and trim the file by hand.",
+      "title": "Take the loop into a song",
+      "body": "Choose a tempo between 40 and 240 BPM. Decimal values work too. If you’re writing to a track you already have, match its tempo before saving the loop.",
       "steps": [
         {
-          "title": "Match the tempo",
-          "body": "Set your editor to the same beats per minute as the pattern before placing the audio. At 120 beats per minute, a four-beat bar lasts two seconds."
+          "title": "Listen across the join",
+          "body": "Let the pattern play several times. Pay attention to the jump from step 16 to step 1. A late snare can sound like a pickup into the next bar, but a kick on both sides of that join can crowd the downbeat."
         },
         {
-          "title": "Put copies together",
-          "body": "Place a second copy exactly where the first ends, without an overlap. Listen across that join, not just at the start of the first copy."
+          "title": "Save the version you hear",
+          "body": "Choose Download WAV during playback or after you pause. The file contains one complete bar starting on step 1, even when you pause halfway through. If you change a pad while paused, press Play beat again to make a new mix."
         },
         {
-          "title": "Keep your edit intact",
-          "body": "If the join sounds off, check whether your editor stretched the clip or snapped the copy to the wrong position. Read [how the browser renders audio](https://developer.mozilla.org/en-US/docs/Web/API/OfflineAudioContext) or see [how beatmaker makes the mix](/about/)."
+          "title": "Line it up",
+          "body": "At 120 BPM the file lasts two seconds. At 90 BPM it lasts about 2.67 seconds. Set the same tempo in your editor, snap the start of the file to a bar line and repeat it end to end. Don’t trim the silence before a late first hit."
         }
       ]
     },
     {
       "id": "samples-and-limits",
-      "title": "One kit, more room",
-      "body": "The drum kit uses individual acoustic hits rather than a backing loop. Your pattern determines when each recording sounds, so the space between hits is yours to shape.",
+      "title": "What stays in the browser?",
+      "body": "The drum machine uses three recorded sounds. It mixes them into one mono WAV on your device. There’s no need to upload audio, and the free download doesn’t include separate drum tracks.",
       "items": [
         {
-          "title": "Keep the idea nearby",
-          "body": "The free tool keeps one draft on this device. Check [how local drafts are stored and cleared](/privacy/) before you rely on one on a shared computer."
+          "title": "One editable draft",
+          "body": "Your browser keeps the latest valid pattern and tempo when local storage is available. Return in the same browser on the same device to pick up where you left off. Clear pattern removes the draft. Undo brings it back if you haven’t made another edit."
         },
         {
-          "title": "When a bar isn’t enough",
-          "body": "If you need a fill that comes around less often, or stems (separate audio files for each drum) for mixing elsewhere, see [Studio pricing](/pricing/). WAV is an audio format; [this format reference](https://github.com/rochars/wavefile) describes its PCM support."
+          "title": "As many takes as you want",
+          "body": "Download a version before changing the groove, then save the next take under a different name. A WAV preserves the sound but not the pad settings. You can’t load a WAV back into this grid."
         }
       ]
     },
     {
       "id": "close",
       "title": "Make the groove yours",
-      "body": "Give the rhythm you have in mind a first pass."
+      "body": "Start with the backbeat. Leave out one snare, let the bar come around again and listen to where your ear expects it."
     }
   ],
   "faq": [

@@ -1,4 +1,5 @@
 "use client";
+import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteEvents } from "../SiteEvents";
 import { usePathname } from "next/navigation";
 import type { NativeRouteProps } from "../native/registry";
@@ -19,16 +20,16 @@ export function SiteHeader({ config, currentPath }: Props) {
     <header className="mast">
       <SiteEvents />
       <a className="skip" href="#main">
-        Skip to content
+        {uiStringsFor(config.language).skip}
       </a>
-      <div className="rail">
+      <div className="rail ss-container">
         <a href="/" className="wordmark">
           <img src={config.brandLogo || "/brand/logo.svg"} alt="" />
-          beatmaker
+          {uiStringsFor(config.language).brand}
         </a>
         <nav className="wideNav">{links}</nav>
         <details className="phoneNav">
-          <summary>Menu</summary>
+          <summary>{uiStringsFor(config.language).menu}</summary>
           <nav>{links}</nav>
         </details>
       </div>
@@ -38,8 +39,8 @@ export function SiteHeader({ config, currentPath }: Props) {
 export function SiteFooter({ config }: Props) {
   return (
     <footer>
-      <div className="rail">
-        <strong>beatmaker</strong>
+      <div className="rail ss-container">
+        <strong>{uiStringsFor(config.language).brand}</strong>
         {(config.footerGroups ?? []).map((g) => (
           <nav key={g.title} aria-label={g.title}>
             <b>{g.title}</b>
@@ -51,7 +52,7 @@ export function SiteFooter({ config }: Props) {
           </nav>
         ))}
       </div>
-      <p className="rail">{config.footerNote}</p>
+      <p className="rail ss-container">{config.footerNote}</p>
     </footer>
   );
 }

@@ -291,11 +291,15 @@ export function mixBar(context: AudioContext, sounds: AudioBuffer[], grid: boole
   }
   let peak=0.001
   for(const x of mono) peak=Math.max(peak,Math.abs(x))
-  const gain=[0.9,0.82,0.55][row]/peak
+  // The short closed hat needs more peak headroom than the sustained drums
+  // to keep its integrated energy within 4 dB of a kick or snare.
+  const gain=[0.8,0.69,0.91][row]/peak
   steps.forEach((hit,i)=>{
    if(!hit)return
    const at=Math.round(i*size/16)
-   for(let j=0;j<mono.length;j++) out[(at+j)%size]+=mono[j]*gain
+   // Fold the previous repetition's tail into the start: equivalent to a
+   // full pre-roll and cutting one complete steady-state bar.
+   for(let j=0;j<mono.length;j++) out[(at+j)%size]+=mono[j]*gain*Math.min(1,(mono.length-1-j)/(.003*context.sampleRate),j/(.0004*context.sampleRate))
   })
  })
  let peak=0.96

@@ -14,22 +14,22 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Free is available now.",
+      "body": "Make a beat for free today. Studio is a preview of what’s planned.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. For making an occasional drum loop. No subscription."
+          "body": "$0. Program the kick, snare and closed hat. Hear your edits as the loop plays and download the mix as a WAV."
         },
         {
           "title": "Studio",
-          "body": "Coming soon. Planned pricing: $6.99/month, first month $2.99, or $69.90/year (billed yearly)."
+          "body": "Coming soon. Planned pricing: $2.99 for the first month, then $6.99/month, or $69.90/year billed yearly."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "Compare what’s included",
-      "body": "Studio features are planned, not available today.",
+      "body": "Stems are separate tracks that start together so you can mix the drums individually.",
       "table": {
         "columns": [
           "Feature",
@@ -67,12 +67,25 @@
           }
         ]
       }
+    },
+    {
+      "id": "checkout-trust",
+      "title": "No card required",
+      "body": "Use the [drum machine](/) without signing in. Downloading a loop doesn’t start a subscription or a trial."
     }
   ],
   "faq": [
     {
       "question": "Can I buy Studio today?",
-      "answer": "Not yet. No payment is needed to make a free loop."
+      "answer": "No. We’re showing the planned prices so you can compare the two plans, but we aren’t taking orders."
+    },
+    {
+      "question": "Can I keep my free WAV?",
+      "answer": "Yes. Once you save the file on your device it’s separate from the draft in your browser."
+    },
+    {
+      "question": "Where can I ask about plans?",
+      "answer": "Send your question through the [contact form](/contact/)."
     }
   ]
 }

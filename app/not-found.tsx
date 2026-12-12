@@ -1,14 +1,5 @@
-import t from '@/i18n/en.json'
-export const metadata = { title: t.missing + ' | beatmaker', robots: { index: false } }
-export default function Missing() {
-  return (
-    <html lang="en">
-      <body>
-        <main className="wrap article">
-          <h1>404 · {t.missing}</h1>
-          <a href="/">{t.back}</a>
-        </main>
-      </body>
-    </html>
-  )
-}
+import {uiStringsFor} from '@/lib/ui-strings'
+import {recipeStyles} from '@/components/native/recipe-styles'
+const s=uiStringsFor('en')
+export const metadata={title:s.missing,robots:{index:false}}
+export default function Missing(){return <html lang="en"><head><style>{recipeStyles}</style></head><body><main className="ss-container"><h1>{s.missing}</h1><a href="/">{s.back}</a></main></body></html>}

@@ -8,18 +8,18 @@
     {
       "id": "drafts",
       "title": "Patterns and drafts",
-      "body": "The [drum machine](/) processes drum patterns in your browser. To remove a saved draft, clear it in the tool or clear this site’s data in your browser.",
+      "body": "The [drum machine](/) keeps one draft in your browser’s local storage. It contains the steps you switched on and the tempo. Editing the pattern replaces the previous draft. Choose Clear pattern or clear this site’s data in your browser to remove it.",
       "items": [
         {
           "title": "Files you keep",
-          "body": "Clearing a draft doesn’t delete audio you’ve already downloaded."
+          "body": "Clearing your draft doesn’t delete a WAV you’ve already downloaded. Remove that file from your device separately."
         }
       ]
     },
     {
       "id": "visits",
       "title": "Counts and connection logs",
-      "body": "We count page visits and tool actions in aggregate, without analytics cookies, session identifiers or drum patterns. Hosting connection logs are separate and used for security and troubleshooting.",
+      "body": "We count visits and tool actions in aggregate, without analytics cookies, session identifiers or drum patterns. We use separate hosting connection logs for security and troubleshooting.",
       "items": [
         {
           "title": "Advertising",
@@ -30,15 +30,11 @@
     {
       "id": "billing",
       "title": "Accounts and billing",
-      "body": "Subscription sign-in uses necessary session storage. Hosted checkout handles card details; we use account and payment references to verify access, handle refunds and keep required transaction records.",
+      "body": "Free use requires no account or payment. Studio is not on sale. We don’t collect your card details or store a subscription login for the free tool.",
       "items": [
         {
-          "title": "Paid file delivery",
-          "body": "Paid downloads are delivered privately after your subscription is checked."
-        },
-        {
           "title": "Privacy requests",
-          "body": "Use the [contact form](/contact/) to ask about retention or request access, correction or deletion. We may need to verify your account and retain records required by law."
+          "body": "Use the [contact form](/contact/) to request access, correction or deletion. We may need to confirm your identity or keep records required by law."
         },
         {
           "title": "Optional research",
@@ -49,7 +45,7 @@
     {
       "id": "messages",
       "title": "Messages you send",
-      "body": "We use the email and message you send through the contact form to reply and handle your request."
+      "body": "We store the email and message you submit through the contact form so we can handle your request and reply."
     },
     {
       "id": "your-files",

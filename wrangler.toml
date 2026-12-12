@@ -3,10 +3,6 @@ main = "worker.mjs"
 compatibility_date = "2026-07-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
-routes = [
-  { pattern = "freebeatstudio.com", custom_domain = true },
-  { pattern = "www.freebeatstudio.com", custom_domain = true },
-]
 
 [assets]
 directory = "dist"
@@ -55,10 +51,6 @@ SHIPSITE_ENVIRONMENT = "preview"
 [env.production]
 name = "shipsite-site-prj-37939efd-80b-beatmaker"
 workers_dev = true
-routes = [
-  { pattern = "freebeatstudio.com", custom_domain = true },
-  { pattern = "www.freebeatstudio.com", custom_domain = true },
-]
 
 [env.production.assets]
 directory = "dist"
