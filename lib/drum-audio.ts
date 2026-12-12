@@ -276,3 +276,30 @@ export class Engine {
     void this.ctx.close()
   }
 }
+
+export const voices = ['kick','snare','hat'] as const
+export function mixBar(context: AudioContext, sounds: AudioBuffer[], grid: boolean[][], bpm: number) {
+ const size=Math.round(context.sampleRate*240/bpm)
+ const result=context.createBuffer(1,size,context.sampleRate)
+ const out=result.getChannelData(0)
+ grid.forEach((steps,row)=>{
+  const sound=sounds[row]
+  const mono=new Float32Array(sound.length)
+  for(let channel=0;channel<sound.numberOfChannels;channel++){
+   const data=sound.getChannelData(channel)
+   for(let j=0;j<data.length;j++)mono[j]+=data[j]/sound.numberOfChannels
+  }
+  let peak=0.001
+  for(const x of mono) peak=Math.max(peak,Math.abs(x))
+  const gain=[0.9,0.82,0.55][row]/peak
+  steps.forEach((hit,i)=>{
+   if(!hit)return
+   const at=Math.round(i*size/16)
+   for(let j=0;j<mono.length;j++) out[(at+j)%size]+=mono[j]*gain
+  })
+ })
+ let peak=0.96
+ for(const x of out) peak=Math.max(peak,Math.abs(x))
+ for(let i=0;i<size;i++)out[i]*=0.96/peak
+ return result
+}

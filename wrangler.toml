@@ -81,3 +81,9 @@ binding = "DB"
 database_name = "shipsite-prj-37939efd-80b-beatmaker"
 database_id = "3dc4789a-0bd2-4e32-91ba-b94a42de51d5"
 migrations_dir = "migrations"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "shipsite-prj-37939efd-80b-beatmaker-preview"
+database_id = "a59f4b2a-19f0-44c4-80d8-0cf1b6cea18d"
+migrations_dir = "migrations"

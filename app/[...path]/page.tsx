@@ -1,19 +1,9 @@
-import { notFound } from 'next/navigation'
-import { metadata, slugs } from '@/lib/site'
-
+import { siteConfig } from '@/lib/site-config'
 import Page from '@/components/Page'
-type Params = { params: Promise<{ path: string[] }> }
 export const dynamicParams = false
 export function generateStaticParams() {
-  return slugs.filter(Boolean).map((slug) => ({ path: slug.split('/') }))
+ return siteConfig.routes.filter(r=>r.path!=='/').map(r=>({path:r.path.split('/').filter(Boolean)}))
 }
-export async function generateMetadata({ params }: Params) {
-  const slug = (await params).path.join('/')
-  if (!slugs.includes(slug)) notFound()
-  return metadata(slug)
-}
-export default async function Inner({ params }: Params) {
-  const slug = (await params).path.join('/')
-  if (!slugs.includes(slug)) notFound()
-  return <Page slug={slug} />
+export default async function Inner({params}:{params:Promise<{path:string[]}>}) {
+ return <Page slug={(await params).path.join('/')}/>
 }
