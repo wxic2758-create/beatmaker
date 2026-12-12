@@ -1,0 +1,44 @@
+{
+  "title": "Terms | beatmaker",
+  "description": "Terms for using the free drum machine and buying, cancelling or requesting a refund for Studio.",
+  "h1": "Terms of use",
+  "heroText": "These terms apply to using beatmaker and buying a Studio subscription.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "acceptable-use",
+      "title": "Using the drum machine",
+      "body": "Free use doesn’t require an account or payment. Use the tool lawfully and don’t interfere with access for others or attempt to bypass paid access checks."
+    },
+    {
+      "id": "subscriptions",
+      "title": "Studio subscriptions",
+      "body": "Your subscription provides the features and limits on the [pricing page](/pricing/). Paid downloads require a valid subscription and an available paid export.",
+      "items": [
+        {
+          "title": "Billing and renewal",
+          "body": "Hosted checkout shows the first charge, applicable tax and renewal terms before payment. Your subscription renews on the billing schedule you choose unless you cancel."
+        },
+        {
+          "title": "Cancellation",
+          "body": "Cancel before renewal to avoid the next charge. Access continues until the current paid period ends."
+        },
+        {
+          "title": "Refunds",
+          "body": "If we don’t deliver what you paid for, we’ll refund the payment. Use the [contact form](/contact/) with your receipt reference and a description of what was not delivered."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Availability and termination",
+      "body": "The tool is provided as available, without a guarantee of uninterrupted use. We may suspend access for abuse or unlawful use.",
+      "items": [
+        {
+          "title": "Your rights",
+          "body": "Nothing in these terms limits consumer rights or liability that the law does not allow us to exclude."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "available": [
+    "/images/home-hero.png",
+    "/images/vision-manifest.json",
+    "/images/entities/arrangement-length.svg",
+    "/images/entities/separate-time-aligned-wav-stems.svg",
+    "/images/entities/projects-saved-on-this-device.svg",
+    "/images/entities/paid-exports-per-month.svg"
+  ],
+  "missing": []
+}
