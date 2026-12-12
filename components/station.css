@@ -1,0 +1,468 @@
+.tool-links,
+.station-head,
+.bar-actions,
+.pattern-bank,
+.bar-order,
+.sound-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tool-links {
+  margin: 14px 0;
+  gap: 22px;
+  font-size: 13px;
+  color: var(--bright);
+}
+.tool-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+}
+.tool-links svg {
+  width: 15px;
+  height: 15px;
+}
+.tool-links a:hover {
+  color: white;
+}
+.tool-song {
+  min-width: 0;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+.tool-song svg.lucide {
+  width: 13px;
+  height: 13px;
+}
+.tool-song span {
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* The three tools share the Studio controls. Reserve the extra space for playing. */
+[data-station] .hero {
+  margin-block: 16px;
+  height: clamp(128px, 16.5svh, 158px);
+}
+[data-station] .song {
+  margin-block: 3px 10px;
+}
+[data-station] .tool-heading {
+  font-size: clamp(30px, 3.1vw, 40px);
+}
+[data-station] .transport {
+  min-height: 0;
+  padding-block: 10px;
+}
+[data-station] .seq {
+  padding-top: 3px;
+}
+.station {
+  min-width: 0;
+  padding: 10px var(--inset);
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  display: grid;
+  gap: 8px;
+}
+.station:last-child {
+  border-top: 1px solid var(--edge);
+  border-bottom: 0;
+}
+.station-toggle {
+  min-height: 38px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--bright);
+}
+.station-toggle svg.lucide {
+  width: 16px;
+}
+.station-toggle[aria-expanded='true'] .lucide-chevron-down {
+  transform: rotate(180deg);
+}
+.pad-hint {
+  font-size: 13px;
+  color: #bdbdd0;
+}
+.arrange-options:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding-block: 4px 6px;
+}
+.arranger .compare button {
+  font-size: 13px;
+  gap: 6px;
+}
+.arranger .compare span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+}
+.station-head {
+  justify-content: space-between;
+}
+.station-head .btn {
+  min-height: 38px;
+  font-size: 13px;
+}
+.pad-station .btn[aria-pressed='true'] {
+  color: #ff91aa;
+  border-color: #a8516e;
+  background: #3a2430;
+}
+.station p,
+.tool-walkthrough {
+  color: #bdbdd0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.station [role='alert'] {
+  color: #ffa4ba;
+}
+.station-head strong {
+  color: #e8e6f5;
+  font-weight: 550;
+}
+.sound-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.sound-key {
+  touch-action: pan-y pinch-zoom;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-height: clamp(68px, 10svh, 96px);
+  padding-block: 6px;
+  position: relative;
+  border-radius: 12px;
+  color: var(--track);
+  border: 1px solid color-mix(in srgb, var(--track) 30%, transparent);
+  background: color-mix(in srgb, var(--track) 13%, #15151e);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    background-color 0.1s,
+    transform 0.08s;
+}
+.sound-key > svg {
+  width: 25px;
+  height: 25px;
+}
+.loop-indicator {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.loop-indicator svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+.sound-key kbd {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 11px;
+  color: inherit;
+  background: #14141a25;
+  border-color: currentColor;
+  opacity: 0.88;
+}
+.sound-key small {
+  font-size: 11px;
+}
+.sound-key.sounding,
+.sound-key:active:not(:disabled) {
+  background: var(--track);
+  color: #15151e;
+}
+.sound-controls {
+  gap: 0;
+  justify-content: space-between;
+  padding-top: 5px;
+}
+.sound-controls button {
+  color: #ceccdf;
+  min-width: 32px;
+  height: 38px;
+  font-size: 12px;
+  gap: 3px;
+}
+.sound-controls button:hover,
+.bar-actions button:not(:disabled):hover {
+  color: white;
+}
+.sound-controls .icon {
+  width: 32px;
+}
+.sound-controls button svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.sound-controls [aria-pressed='true'] {
+  color: var(--track);
+  background: #ffffff0a;
+}
+.erase-sound {
+  display: grid;
+  gap: 12px;
+}
+.pattern-bank button,
+.bar-order button {
+  border-radius: 9px;
+  height: 42px;
+  background: #262632;
+  border: 1px solid #363647;
+  padding-inline: 14px;
+  font-size: 13px;
+}
+.pattern-bank button[aria-pressed='true'],
+.bar-order button[aria-pressed='true'] {
+  color: var(--bright);
+  border-color: var(--accent);
+  background: #38304d;
+}
+.pattern-bank button[aria-pressed] {
+  min-width: 110px;
+}
+.pattern-bank .btn {
+  min-height: 0;
+}
+.pattern-wave {
+  height: 22px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.pattern-wave i {
+  width: 2px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.bar-order {
+  gap: 6px;
+  align-items: stretch;
+}
+.bar-order button {
+  width: 60px;
+  padding: 0;
+  gap: 6px;
+  font-weight: 700;
+}
+.bar-order button.sounding {
+  box-shadow: 0 0 0 2px var(--bright);
+  background: var(--accent);
+  color: #171026;
+}
+.bar-order small {
+  opacity: 0.82;
+  font-weight: 500;
+}
+.bar-actions {
+  gap: 6px;
+  color: #bdbdd0;
+  font-size: 13px;
+}
+.bar-actions button {
+  height: 36px;
+}
+.bar-actions button:last-child {
+  margin-inline-start: auto;
+}
+.append-bar {
+  color: var(--bright);
+  font-size: 13px;
+  min-height: 36px;
+}
+.tool-walkthrough ol {
+  padding-inline-start: 19px;
+  line-height: 1.7;
+}
+.tool-walkthrough li {
+  margin-bottom: 7px;
+}
+.tool-walkthrough li::marker {
+  color: var(--accent);
+}
+.tool-walkthrough p,
+.stack p.private-info {
+  color: var(--bright);
+}
+@media (min-width: 761px) and (max-height: 780px) {
+  [data-station] .hero {
+    margin-block: 10px;
+  }
+  [data-station] .transport {
+    padding-block: 7px;
+  }
+  .station {
+    gap: 5px;
+    padding-block: 7px;
+  }
+  .sound-key {
+    min-height: 64px;
+    gap: 3px;
+  }
+  [data-station] .seq-head {
+    height: 41px;
+  }
+}
+@media (max-width: 930px) {
+  .sound-key {
+    font-size: 12px;
+  }
+  .sound-key kbd {
+    top: 4px;
+    left: 4px;
+    font-size: 9px;
+    padding: 2px 3px;
+  }
+}
+@media (max-width: 760px) {
+  [data-station] .hero {
+    height: 114px;
+    margin-block: 10px;
+  }
+  [data-station] .song {
+    margin-block: 2px 9px;
+  }
+  [data-station] .transport {
+    padding-block: 9px 6px;
+    row-gap: 5px;
+  }
+  [data-station] .seq-head {
+    grid-template-rows: 44px 20px;
+    margin-bottom: 2px;
+  }
+  .pad-hint,
+  .station-toggle {
+    font-size: 12px;
+  }
+  .pad-hint span {
+    display: none;
+  }
+  .sound-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .station {
+    padding-block: 6px 9px;
+    gap: 6px;
+  }
+  .station-head .btn,
+  .pattern-bank .btn {
+    padding-inline: 9px;
+  }
+  .sound-grid {
+    gap: 6px;
+  }
+  .sound-key {
+    min-height: clamp(56px, 7svh, 68px);
+    gap: 3px;
+  }
+  .sound-key:has(small) {
+    gap: 2px;
+    padding-block: 4px;
+  }
+  .sound-key small {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+  .sound-key > svg {
+    width: 21px;
+    height: 21px;
+  }
+  .sound-controls button,
+  .sound-controls .icon {
+    height: 38px;
+  }
+  .sound-controls {
+    padding-top: 0;
+    justify-content: space-around;
+  }
+  .sound-controls button:first-child {
+    flex: 1 0 52%;
+  }
+  .pattern-bank {
+    gap: 6px;
+  }
+  .pattern-bank button[aria-pressed] {
+    min-width: 0;
+    padding: 0 11px;
+  }
+  .pattern-wave {
+    display: none;
+  }
+  .tool-links {
+    font-size: 12px;
+    justify-content: space-around;
+    gap: 4px;
+  }
+  .tool-links a {
+    min-height: 40px;
+  }
+  .bar-order button {
+    width: 46px;
+  }
+  .station p {
+    font-size: 12px;
+  }
+  .bar-actions {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .bar-actions button.icon {
+    width: 32px;
+  }
+  [data-station] .song .tool-heading {
+    font-size: clamp(20px, 5.8vw, 32px);
+  }
+  .station-head .compare button {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+  header:has(+ [data-station]) .top {
+    height: 54px;
+  }
+  [data-station] .hero {
+    margin-block: 7px;
+    height: 106px;
+  }
+  [data-station] .song {
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .arranger .compare button {
+    gap: 3px;
+    padding-inline: 6px;
+  }
+  .station-toggle {
+    gap: 3px;
+  }
+  .sound-key {
+    font-size: 11px;
+  }
+  .station-head {
+    gap: 4px;
+  }
+  .tool-links a {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .bar-actions button.icon {
+    width: 29px;
+  }
+}

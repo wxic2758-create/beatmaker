@@ -1,0 +1,193 @@
+.article.plan-page {
+  max-width: 960px;
+  padding-block: 36px 60px;
+}
+.plan-page h1 {
+  margin: 22px 0 6px;
+}
+.plan-page .plan-intro {
+  margin: 0 0 24px;
+  color: #c9c7d6;
+}
+.plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.plans section {
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border-radius: 18px;
+  border: 1px solid #393843;
+  background: var(--panel);
+}
+.plans .studio-plan {
+  border-color: #795cb5;
+  background: linear-gradient(145deg, #2b2240, #191922 65%);
+}
+.plans h2,
+.plans li,
+.offer a,
+.plans .rate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.plans h2 {
+  font-size: 21px;
+}
+.plans small {
+  margin-left: auto;
+  font:
+    600 12px 'Inter Variable',
+    sans-serif;
+  color: var(--bright);
+  border-radius: 8px;
+  background: #b79aff21;
+  padding: 6px 10px;
+}
+.plans .rate {
+  margin-top: 16px;
+  font: 800 38px/1.3 var(--display);
+  letter-spacing: -1.5px;
+  align-items: baseline;
+}
+.plans .rate span {
+  font:
+    500 14px/1.35 'Inter Variable',
+    sans-serif;
+  color: #c3c1d0;
+  letter-spacing: 0;
+}
+.plans svg {
+  color: var(--accent);
+}
+.plans li svg {
+  width: 17px;
+  height: 17px;
+}
+.plans .btn svg {
+  color: inherit;
+}
+.plans ul {
+  display: grid;
+  gap: 11px;
+  margin: 18px 0 22px;
+  padding: 17px 0 0;
+  border-top: 1px solid #ffffff18;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.plans p,
+.article .grace,
+.plan-notes p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+  color: #c3c1d0;
+}
+.plans p strong,
+.plan-page .grace {
+  color: var(--bright);
+}
+.plans section > :last-child {
+  margin-top: auto;
+}
+.plan-page .grace {
+  margin-block: 16px 0;
+}
+.plan-notes h2 {
+  margin-top: 24px;
+  font-size: 18px;
+}
+.offer,
+.usage-box {
+  background: #292436;
+  border: 1px solid #493e60;
+  color: #e4d9ff;
+  border-radius: 10px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.offer a {
+  margin-top: 6px;
+  font-weight: 650;
+  color: #c9aeff;
+  min-height: 30px;
+  width: fit-content;
+}
+.usage-box small,
+.vault small {
+  display: block;
+  line-height: 1.5;
+  color: #c1bdce;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.vault {
+  border-block: 1px solid var(--edge);
+  padding-block: 12px;
+  font-size: 13px;
+}
+.vault summary {
+  cursor: pointer;
+  color: var(--bright);
+  font-weight: 600;
+  min-height: 32px;
+  line-height: 32px;
+}
+.vault .actions {
+  margin-block: 9px;
+}
+.vault .actions .btn {
+  font-size: 12px;
+}
+.stack .vault input[hidden] {
+  display: none;
+}
+.stack .export-row:disabled {
+  opacity: 0.62;
+}
+.stack .export-row:disabled svg {
+  color: var(--dim);
+}
+.vault .saved-row {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.vault .saved-row button {
+  min-height: 32px;
+}
+.vault label {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+.stack .vault-note {
+  color: var(--bright);
+}
+@media (max-width: 760px) {
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .plans section {
+    padding: 18px;
+  }
+  .plans .rate {
+    font-size: 32px;
+    margin-top: 10px;
+  }
+  .plans ul {
+    gap: 8px;
+    margin-block: 12px;
+  }
+  .article.plan-page {
+    padding-top: 20px;
+  }
+  .plans .btn {
+    min-height: 44px;
+  }
+}

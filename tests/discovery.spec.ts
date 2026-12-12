@@ -30,8 +30,9 @@ test('static pages expose the same playable patterns, guides and social images t
     headings = new Set<string>(),
     descriptions = new Set<string>()
   const paths = ['/', ...styles.map(([slug]) => '/beats/' + slug + '/'), '/about/', '/pricing/']
+  const extra = ['/drum-pad/', '/soundboard/', '/beat-sequencer/']
   expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]).sort()).toEqual(
-    paths.map((p) => base + p).sort(),
+    [...paths, ...extra].map((p) => base + p).sort(),
   )
   expect(robots).toContain('Sitemap: ' + base + '/sitemap.xml')
   for (const path of paths) {
@@ -102,6 +103,25 @@ test('static pages expose the same playable patterns, guides and social images t
   expect(titles.size).toBe(paths.length)
   expect(headings.size).toBe(paths.length)
   expect(descriptions.size).toBe(paths.length)
+  for (const path of extra) {
+    expect((await page.goto(path))?.status()).toBe(200)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', base + path)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index, follow$/)
+    await expect(page.locator('h1')).toHaveCount(1)
+    await expect(page.locator('.tool-walkthrough li')).toHaveCount(3)
+    await expect(page.locator('.guide details')).toHaveCount(4)
+    const nodes = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)[
+      '@graph'
+    ]
+    expect(nodes.find((n: any) => n['@type'] === 'FAQPage').mainEntity).toHaveLength(4)
+    expect(nodes.find((n: any) => n['@type'] === 'WebApplication').url).toBe(base + path)
+    expect(guide).toContain(base + path)
+    expect(index).toContain(base + path)
+    headings.add((await page.locator('h1').textContent())!)
+    titles.add(await page.title())
+    descriptions.add((await page.locator('meta[name="description"]').getAttribute('content'))!)
+  }
+  for (const values of [titles, descriptions, headings]) expect(values.size).toBe(paths.length + extra.length)
   for (const path of ['/privacy/', '/terms/', '/contact/']) {
     expect((await page.goto(path))?.status()).toBe(200)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)

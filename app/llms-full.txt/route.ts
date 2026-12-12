@@ -1,6 +1,8 @@
 import t from '@/i18n/en.json'
 import { origin, patterns, patternTip, patternLesson, patternLength } from '@/lib/site'
 import { styles, presets, instruments } from '@/lib/beat'
+import { tools, toolSlugs } from '@/lib/studio-tools'
+import { pricingSummary } from '@/lib/plans.mjs'
 export const dynamic = 'force-static'
 export async function GET() {
   return new Response(
@@ -9,6 +11,7 @@ export async function GET() {
       origin + '/',
       t.desc,
       t.cost,
+      pricingSummary,
       t.lesson,
       t.generateTip,
       t.swingTip,
@@ -17,6 +20,16 @@ export async function GET() {
       t.storageTip,
       t.shareTip,
       t.shareInfo,
+      ...toolSlugs.map((key) =>
+        [
+          '## ' + tools[key].heading,
+          origin + '/' + key + '/',
+          tools[key].answer,
+          ...tools[key].steps,
+          tools[key].example,
+          ...tools[key].faq.flat(),
+        ].join('\n'),
+      ),
       '## Patterns',
       '0 = rest, 1 = hit, 2 = soft hit. Read left to right.',
       ...presets.map((b, i) =>

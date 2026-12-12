@@ -2,34 +2,39 @@ import { type Beat, instruments, cover, styles, colors, audible } from './beat'
 import { type Engine, render, wav, midi } from './drum-audio'
 import type { Copy } from './locales'
 
-function save(file: Blob, filename: string) {
+export function save(file: Blob, filename: string) {
   const url = URL.createObjectURL(file)
   const a = document.createElement('a')
   a.href = url
   a.download = filename
   document.body.appendChild(a)
-  a.click()
-  a.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+  try {
+    a.click()
+  } finally {
+    a.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
 }
-const base = (b: Beat) => b.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_') + '-' + b.bpm + 'bpm'
+export const base = (b: Beat) => b.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_') + '-' + b.bpm + 'bpm'
 
-export async function exportFile(format: 'mix' | 'stems' | 'pattern', beat: Beat, engine: Engine) {
+export async function prepareFile(format: 'mix' | 'stems' | 'pattern', beat: Beat, engine: Engine) {
   const name = base(beat)
   if (format === 'pattern') {
-    save(new Blob([midi(beat)], { type: 'audio/midi' }), name + '.mid')
-    return
+    const file = new Blob([midi(beat)], { type: 'audio/midi' })
+    return () => save(file, name + '.mid')
   }
   const rate = engine.ctx.sampleRate
-  const { mix, tracks } = render(beat, rate, await engine.samples(beat.kit), format === 'stems')
+  const { mix, tracks } = render(beat, rate, await engine.sounds(beat), format === 'stems')
   if (format === 'mix') {
-    save(new Blob([wav(mix, rate)], { type: 'audio/wav' }), name + '.wav')
+    const file = new Blob([wav(mix, rate)], { type: 'audio/wav' })
+    return () => save(file, name + '.wav')
   } else {
     const { zipSync } = await import('fflate')
     const files = Object.fromEntries(
       tracks.map((a, i) => [i + 1 + '-' + instruments[i] + '.wav', wav(a, rate)]),
     )
-    save(new Blob([new Uint8Array(zipSync(files, { level: 1 }))], { type: 'application/zip' }), name + '.zip')
+    const file = new Blob([new Uint8Array(zipSync(files, { level: 1 }))], { type: 'application/zip' })
+    return () => save(file, name + '.zip')
   }
 }
 async function drawVerifiedCode(c: CanvasRenderingContext2D, url: string) {

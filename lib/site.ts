@@ -2,14 +2,18 @@ import { styles, presets, kits, instruments, type Beat } from './beat'
 import t from '@/i18n/en.json'
 import { pathFor, type Copy } from './locales'
 import type { Metadata } from 'next'
+import { toolFor, tools, toolSlugs } from './studio-tools'
+import { pricingSummary } from './plans.mjs'
 export const origin = (process.env.NEXT_PUBLIC_SITE_URL || 'https://freebeatstudio.com').replace(/\/$/, '')
 export const preview = /preview|localhost|workers\.dev/.test(origin)
 export const info = ['about', 'contact', 'pricing', 'privacy', 'terms'] as const
 export type Info = (typeof info)[number]
 export const patterns = styles.map(([slug]) => 'beats/' + slug)
-export const slugs = ['', ...patterns, ...info]
-export const indexed = ['', ...patterns, 'about', 'pricing']
+export const slugs = ['', ...patterns, ...toolSlugs, ...info]
+export const indexed = ['', ...patterns, ...toolSlugs, 'about', 'pricing']
 export function heading(t: Copy, slug: string) {
+  const tool = toolFor(slug)
+  if (tool) return tools[tool].heading
   const i = patterns.indexOf(slug)
   return i >= 0 ? t.styleTitle.replace('{style}', styles[i][1]) : slug ? t[slug as Info] : t.seo
 }
@@ -46,12 +50,14 @@ export function patternLength(t: Copy, index: number) {
   return t.patternLength.replace('{bpm}', String(bpm)).replace('{seconds}', (240 / bpm).toFixed(2))
 }
 export function description(t: Copy, slug: string) {
+  const tool = toolFor(slug)
+  if (tool) return tools[tool].answer
   const i = patterns.indexOf(slug)
   if (i >= 0) return styles[i][2] + ' · ' + presets[i].bpm + ' BPM. ' + patternTip(t, i)
   return (
     (
       {
-        pricing: t.cost,
+        pricing: pricingSummary,
         terms: t.rules,
         privacy: t.policy,
         contact: t.contactTip,
@@ -62,7 +68,8 @@ export function description(t: Copy, slug: string) {
 }
 export function metadata(slug: string): Metadata {
   const i = patterns.indexOf(slug)
-  const name = slug === 'beats/lofi' ? t.lofiTitle : heading(t, slug)
+  const tool = toolFor(slug)
+  const name = tool ? tools[tool].title : slug === 'beats/lofi' ? t.lofiTitle : heading(t, slug)
   const title = name + (i >= 0 ? ' · ' + presets[i].bpm + ' BPM' : '') + ' | beatmaker'
   const url = origin + pathFor(slug)
   const desc = description(t, slug)

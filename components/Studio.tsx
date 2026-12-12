@@ -31,6 +31,10 @@ import {
 } from 'lucide-react'
 import {
   type Beat,
+  bars,
+  changeStep,
+  hasWork,
+  syncPattern,
   type Letter,
   presets,
   styles,
@@ -49,8 +53,15 @@ import { type Copy, type Key, pathFor } from '@/lib/locales'
 import { track } from '@/lib/metrics'
 import { Modal, Logo, Icon, Drum, Slider } from './ui'
 import Grid from './Grid'
+import { toolFor, tools, toolSlugs } from '@/lib/studio-tools'
+import Arrangement from './Arrangement'
+import PadBank from './PadBank'
+import { watchDeleted } from '@/lib/local-sounds'
+import './station.css'
 import { HeroCover, LibraryCover, thumbnail } from './Covers'
 import { BeatPreview, Share, Export } from './Sharing'
+import { Projects } from './Projects'
+import { newId, type Identity } from '@/lib/access'
 
 type Panel =
   | 'help'
@@ -70,7 +81,7 @@ const savedKey = 'bm.beats.1'
 const draftKey = 'bm.draft.1'
 const tourKey = 'bm.tips.1'
 type Tip = 'introPlay' | 'introEdit' | 'introSave'
-const signature = (b: Beat) => pack({ beat: b, note: '' })
+const signature = (b: Beat) => pack({ beat: b, note: '' }) + (b.voices?.join('|') || '')
 function read(key: string) {
   try {
     return JSON.parse(localStorage.getItem(key) || 'null')
@@ -81,16 +92,30 @@ function read(key: string) {
 function library(): Snapshot[] {
   const items = read(savedKey)
   return Array.isArray(items)
-    ? items.filter(
-        (i) =>
-          i && validBeat(i.beat) && Number.isSafeInteger(i.time) && (!i.source || validBeat(i.source.beat)),
-      )
+    ? items
+        .filter(
+          (i) =>
+            i && validBeat(i.beat) && Number.isSafeInteger(i.time) && (!i.source || validBeat(i.source.beat)),
+        )
+        .map((item: Snapshot) => ({ ...item, ...identity(item, 'saved-' + item.time) }))
     : []
 }
 // Keep a note across edits, but never carry it into another beat, even via undo.
 // The symbol and the note are both omitted from JSON storage.
 const workspace = Symbol('workspace')
-type Selection = { beat: Beat; source?: Letter; clearedAt?: number; [workspace]?: symbol }
+type Selection = Identity & { beat: Beat; source?: Letter; clearedAt?: number; [workspace]?: symbol }
+function identity(entry: Partial<Identity>, fallback: string): Identity {
+  return typeof entry.project === 'string' && typeof entry.revision === 'string'
+    ? { project: entry.project, revision: entry.revision, demo: entry.demo === true }
+    : { project: fallback, revision: fallback }
+}
+function example(i: number): Selection {
+  return { beat: presets[i], project: 'demo-' + i, revision: 'demo-' + i, demo: true }
+}
+function recoverIdentity(entry: Selection, items: Snapshot[]) {
+  const saved = items.find((v) => signature(v.beat) === signature(entry.beat))
+  return identity(entry, saved?.project || 'legacy-draft')
+}
 type Props = {
   t: Copy
   slug: string
@@ -100,7 +125,11 @@ type Props = {
   children: React.ReactNode
 }
 export default function Studio({ t, slug, initial, guideTitle, tip, children }: Props) {
-  const [selection, select] = useState<Selection>({ beat: presets[initial] })
+  const tool = toolFor(slug)
+  const pads = tool === 'soundboard' || tool === 'drum-pad'
+  const [recording, setRecording] = useState(false)
+  const [selection, select] = useState<Selection>(() => example(initial))
+  const [suggestVersion, suggest] = useState(false)
   const { beat: b, source } = selection
   const current = useRef(selection)
   const editingDraft = useRef(false)
@@ -140,8 +169,8 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
   const view = original && source ? source.beat : panel === 'mixer' ? monitor(b) : b
   const pinned = useMemo(() => {
     const id = signature(b)
-    return saved.some((item) => signature(item.beat) === id)
-  }, [saved, b])
+    return saved.some((item) => item.project === selection.project && signature(item.beat) === id)
+  }, [saved, b, selection.project])
   const say = useCallback((key: Key) => {
     notify(key)
     window.clearTimeout(toastId.current)
@@ -161,17 +190,18 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     return audio.current
   }
   function stop() {
+    setRecording(false)
     running.current = false
     showPlay(false)
     audio.current?.stop()
     light(-1)
   }
-  function start(beat: Beat, restart = true, event: 'play' | 'listen' = 'play') {
+  function start(beat: Beat, restart = true, event: 'play' | 'listen' = 'play', overdub = false) {
     try {
       running.current = true
       showPlay(true)
       const ctx = engine()
-      const playback = ctx.play(beat, restart)
+      const playback = ctx.play(beat, restart, overdub)
       const version = ctx.revision
       void playback
         .then(() => {
@@ -182,7 +212,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
         .catch(() => {
           if (ctx.revision === version) {
             stop()
-            say('error')
+            say(beat.voices?.some(Boolean) ? 'missingSound' : 'error')
           }
         })
     } catch {
@@ -195,12 +225,38 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
       stop()
       return
     }
-    const song = panel === 'gift' && letters ? letters.beat : view
+    const song =
+      panel === 'gift' && letters ? letters.beat : panel === 'share' ? { ...view, voices: undefined } : view
     if (!hasSound(song)) {
       say('empty')
       return
     }
     start(song, true, panel === 'gift' ? 'listen' : 'play')
+  }
+  function record() {
+    if (recording) {
+      stop()
+      return
+    }
+    const beat = b.sequence?.song ? { ...b, sequence: { ...b.sequence, song: false } } : b
+    if (beat !== b) edit(beat)
+    setRecording(true)
+    start(beat, !running.current || beat !== b)
+  }
+  function capture(row: number, soft: boolean) {
+    const beat = current.current.beat
+    const phase = engine().phase()
+    let step = 0,
+      distance = 1
+    for (let i = 0; i < 16; i++) {
+      const dx = Math.abs(position(i, beat.swing) - phase)
+      if (Math.min(dx, 1 - dx) < distance) {
+        distance = Math.min(dx, 1 - dx)
+        step = i
+      }
+    }
+    const value = soft ? '2' : '1'
+    if (beat.grid[row][step] !== value) edit(changeStep(beat, row, step, value), 'overdub')
   }
   function hear(row: number, soft = false) {
     if (running.current) return
@@ -213,7 +269,9 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     }
   }
   function close() {
+    suggest(false)
     if (panel === 'mixer' && solo !== -1) listenTo(-1)
+    if (panel === 'share' && b.voices?.some(Boolean)) stop()
     if (panel === 'gift') {
       stop()
       window.history.replaceState(null, '', location.pathname + location.search)
@@ -222,13 +280,13 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     open(null)
   }
   function archive(entry: Selection) {
-    if (entry.beat.grid.every((row) => row === silence)) return
+    if (!hasWork(entry.beat)) return
     const items = library()
     const id = signature(entry.beat)
-    const existing = items.find((item) => signature(item.beat) === id)
+    const existing = items.find((item) => item.project === entry.project && signature(item.beat) === id)
     if (existing) return existing.time
     const time = Math.max(Date.now(), (items[0]?.time ?? 0) + 1)
-    items.unshift({ beat: entry.beat, source: entry.source, time })
+    items.unshift({ ...identity(entry, 'saved-' + time), beat: entry.beat, source: entry.source, time })
     localStorage.setItem(savedKey, JSON.stringify(items))
     setSaved(items)
     return time
@@ -247,7 +305,13 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     stop()
     finishIntro()
     replace({
-      beat: { ...b, grid: b.grid.map(() => silence), muted: 0 },
+      ...(selection.demo ? newId() : { project: selection.project, revision: crypto.randomUUID() }),
+      beat: syncPattern({
+        ...b,
+        grid: b.grid.map(() => silence),
+        muted: 0,
+        sequence: b.sequence && { ...b.sequence, song: false },
+      }),
       source,
       clearedAt,
       [workspace]: Symbol(),
@@ -260,11 +324,13 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
       localStorage.setItem(draftKey, JSON.stringify({ ...next, slug }))
       editingDraft.current = true
       setDraft(next)
+      return true
     } catch {
-      say('noStore')
+      say(next.beat.voices?.some(Boolean) ? 'noSampleStore' : 'noStore')
+      return false
     }
   }
-  function install(next: Selection, write = true, restart = false) {
+  function install(next: Selection, write = true, restart = false, overdub = false) {
     const mixer = panel === 'mixer' && next.beat.muted === current.current.beat.muted
     if (!mixer) setSolo(-1)
     if (next[workspace] !== current.current[workspace]) setShareNote('')
@@ -272,31 +338,41 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     current.current = next
     compare(false)
     if (write) persist(next)
-    if (running.current) start(mixer ? monitor(next.beat) : next.beat, restart)
+    if (running.current) start(mixer ? monitor(next.beat) : next.beat, restart, 'play', overdub)
   }
   function replace(next: Selection, key?: string, restart = false) {
+    // Roll back new audio blobs if the matching draft cannot be persisted.
+    if (key === 'loadSample' && !persist(next)) return false
     const h = history.current,
       now = performance.now()
-    if (!key || h.key !== key || (!key.startsWith('paint') && now - h.time > 800))
+    if (!key || key === 'loadSample' || h.key !== key || (!key.startsWith('paint') && now - h.time > 800))
       h.past = [...h.past.slice(-79), current.current]
     h.key = key
     h.time = now
     h.future = []
-    install(next, true, restart)
+    install(next, key !== 'loadSample', restart, key === 'overdub')
+    return true
   }
   function edit(beat: Beat, key?: string) {
-    if (original) return
-    replace(
-      {
-        ...current.current,
-        beat,
-        clearedAt: beat.grid.every((row) => row === silence) ? current.current.clearedAt : undefined,
-      },
-      key,
+    if (original) return false
+    beat = syncPattern(beat)
+    if (
+      !replace(
+        {
+          ...current.current,
+          ...(current.current.demo ? newId() : { revision: crypto.randomUUID() }),
+          demo: false,
+          beat,
+          clearedAt: beat.grid.every((row) => row === silence) ? current.current.clearedAt : undefined,
+        },
+        key,
+      )
     )
+      return false
     setIntro((step) => step && 'introSave')
     track('edit')
     if (source) track('remix_edit')
+    return true
   }
   function undo(redo = false) {
     const h = history.current
@@ -313,7 +389,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     setTempo(String(bpm))
   }
   function save() {
-    if (!hasSound(b)) {
+    if (!hasWork(b)) {
       say('empty')
       return
     }
@@ -322,10 +398,15 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
       return
     }
     try {
+      const another = saved.some((item) => item.project === selection.project)
       archive(selection)
       finishIntro()
       say('local')
       track('save')
+      if (another) {
+        suggest(true)
+        open('saved')
+      }
     } catch {
       say('noStore')
     }
@@ -337,7 +418,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
         setShareNote('')
         setDraft(undefined)
         stop()
-        install({ beat: presets[initial] }, false)
+        install(example(initial), false)
         history.current = { past: [], future: [], time: 0 }
       } else {
         const left = library().filter((s) => s.time !== remove)
@@ -350,7 +431,11 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     }
   }
   function choose(next: Selection) {
-    if (editingDraft.current && draft && signature(next.beat) !== signature(draft.beat)) {
+    if (
+      editingDraft.current &&
+      draft &&
+      (next.project !== draft.project || signature(next.beat) !== signature(draft.beat))
+    ) {
       try {
         archive(draft)
       } catch {
@@ -381,7 +466,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     close()
     setSolo(-1)
     finishIntro()
-    replace({ beat, source: { beat: letters.beat, note: '' }, [workspace]: Symbol() })
+    replace({ ...newId(), beat, source: { beat: letters.beat, note: '' }, [workspace]: Symbol() })
     if (wasPlaying) start(beat)
     track('remix')
   }
@@ -395,6 +480,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
       if (running.current) start(b, false)
     }
     if (kind === 'share') finishIntro()
+    if (kind === 'share' && b.voices?.some(Boolean)) stop()
     notify(null)
     open(kind)
   }
@@ -414,15 +500,17 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     track('visit')
     const last = read(draftKey)
     const items = library()
-    if (!last && !items.length && !read(tourKey) && !location.hash.startsWith('#beat=')) setIntro('introPlay')
+    if (!tool && !last && !items.length && !read(tourKey) && !location.hash.startsWith('#beat='))
+      setIntro('introPlay')
     if (last && validBeat(last.beat)) {
       const entry = {
+        ...recoverIdentity(last, items),
         beat: last.beat,
         clearedAt: last.clearedAt,
         source: validBeat(last.source?.beat) ? { beat: last.source.beat, note: '' } : undefined,
       }
       setDraft(entry)
-      if (!slug || last.slug === slug) {
+      if (!slug || tool || last.slug === slug) {
         track('draft_loaded')
         editingDraft.current = true
         current.current = entry
@@ -451,6 +539,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
           setDraft(
             next
               ? {
+                  ...recoverIdentity(next, library()),
                   beat: next.beat,
                   clearedAt: next.clearedAt,
                   source: validBeat(next.source?.beat) ? { beat: next.source.beat, note: '' } : undefined,
@@ -459,11 +548,19 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
           )
       }
     }
+    const unsubscribe = watchDeleted((id) => {
+      if (current.current.beat.voices?.includes(id)) {
+        stop()
+        audio.current?.stopPads()
+        say('missingSound')
+      }
+    })
     load()
     window.addEventListener('hashchange', load)
     window.addEventListener('storage', storage)
     window.addEventListener('pagehide', stop)
     return () => {
+      unsubscribe?.()
       audio.current?.dispose()
       audio.current = null
       window.clearTimeout(toastId.current)
@@ -471,23 +568,30 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
       window.removeEventListener('storage', storage)
       window.removeEventListener('pagehide', stop)
     }
-  }, [slug, say])
+  }, [slug, say, tool])
+  useEffect(() => {
+    if (panel) setRecording(false)
+  }, [panel])
   useEffect(() => {
     setTempo(String(b.bpm))
   }, [b.bpm])
   const swing = panel === 'gift' && letters ? letters.beat.swing : view.swing
+  const barCount = bars(panel === 'gift' && letters ? letters.beat : view).length
+  const bar = Math.max(0, Math.floor(step / 16))
+  const showingSong = playing && !!view.sequence?.song && panel !== 'gift'
+  const gridBeat = showingSong ? { ...view, grid: bars(view)[bar] ?? view.grid } : view
   useEffect(() => {
     if (!playing) return
     let animation = 0
     function tick() {
-      const f = audio.current?.phase() ?? 0
+      const f = (audio.current?.phase() ?? 0) * barCount
       const s = Math.floor(f * 16)
       light(f < position(s, swing) ? s - 1 : s)
       animation = requestAnimationFrame(tick)
     }
     tick()
     return () => cancelAnimationFrame(animation)
-  }, [playing, swing])
+  }, [playing, swing, barCount])
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
@@ -517,7 +621,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
           save()
         }
       } else if (e.key === '?') open('help')
-      else if (/^[1-6]$/.test(e.key)) {
+      else if (!pads && /^[1-6]$/.test(e.key)) {
         try {
           void engine()
             .audition(view, +e.key - 1)
@@ -538,16 +642,19 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
     setTitle(b.name)
     open('rename')
   }
-  const choosePreset = (i: number) => choose({ beat: presets[i] })
+  const choosePreset = (i: number) => choose(example(i))
   const pattern = presets[initial]
   function tryPattern() {
     if (!choosePreset(initial)) return
     if (!running.current) start(pattern)
   }
   const playIcon = playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />
+  const arrangement = (tool === 'beat-sequencer' || view.sequence) && (
+    <Arrangement beat={view} bar={bar} edit={edit} playing={playing} stop={stop} locked={original} />
+  )
   const buttons = (
     <>
-      <a className="active" href="#studio" onClick={close}>
+      <a className="active" href={tool ? '/' : '#studio'} onClick={close}>
         <AudioLines />
         {t.studio}
       </a>
@@ -608,7 +715,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
           </div>
         </div>
       </header>
-      <main className="wrap" id="main">
+      <main className="wrap" id="main" data-station={tool}>
         <section className="hero">
           <HeroCover index={b.cover} />
           <div className="hero-copy">
@@ -618,16 +725,31 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
                   <i key={i} style={{ height, animationDelay: -i * 0.18 + 's' }} />
                 ))}
               </span>
-              {styles[b.style][1]}
+              {tool ? (
+                <button
+                  className="tool-song"
+                  aria-label={t.rename + ' ' + b.name}
+                  title={t.rename}
+                  disabled={original}
+                  onClick={name}
+                >
+                  <span dir="auto">{b.name}</span>
+                  <Pencil />
+                </button>
+              ) : (
+                styles[b.style][1]
+              )}
             </div>
             <div className="song">
-              <h1 title={b.name} dir="auto">
-                {b.name}
-                <span className="sr-only"> · {guideTitle}</span>
+              <h1 title={tool ? guideTitle : b.name} dir="auto" className={tool ? 'tool-heading' : undefined}>
+                {tool ? guideTitle : b.name}
+                {!tool && <span className="sr-only"> · {guideTitle}</span>}
               </h1>
-              <Icon title={t.rename} disabled={original} onClick={name}>
-                <Pencil />
-              </Icon>
+              {!tool && (
+                <Icon title={t.rename} disabled={original} onClick={name}>
+                  <Pencil />
+                </Icon>
+              )}
             </div>
             <div className="hero-actions">
               <button className="glass" onClick={() => open('presets')}>
@@ -758,6 +880,21 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
               <Trash2 />
             </Icon>
           </div>
+          {pads && (
+            <PadBank
+              t={t}
+              beat={b}
+              edit={edit}
+              engine={engine}
+              board={tool === 'soundboard'}
+              modal={!!panel}
+              locked={original}
+              recording={recording}
+              record={record}
+              capture={capture}
+            />
+          )}
+          {tool === 'beat-sequencer' && arrangement}
           <Grid
             t={t}
             guidance={
@@ -765,7 +902,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
               (backup ? (
                 <div className="guidance restore" role="status">
                   {t.cleared}
-                  <button onClick={() => choose({ beat: backup.beat, source: backup.source })}>
+                  <button onClick={() => choose(backup)}>
                     <Undo2 />
                     {t.restoreBeat}
                   </button>
@@ -785,14 +922,38 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
                 )
               ))
             }
-            readOnly={original || panel === 'mixer'}
-            b={view}
-            step={step}
+            readOnly={original || panel === 'mixer' || showingSong}
+            b={gridBeat}
+            step={step % 16}
             edit={edit}
             hear={hear}
             open={open}
           />
+          {tool !== 'beat-sequencer' && arrangement}
         </section>
+        <nav className="tool-links" aria-label="Beat tools">
+          {tool && (
+            <a href="/">
+              <AudioLines />
+              Studio
+            </a>
+          )}
+          {toolSlugs
+            .filter((key) => key !== tool)
+            .map((key) => (
+              <a
+                key={key}
+                href={pathFor(key)}
+                onClick={(event) => {
+                  if (slug.startsWith('beats/') && !editingDraft.current && !persist(selection))
+                    event.preventDefault()
+                }}
+              >
+                {tools[key].label}
+                <ArrowUpRight />
+              </a>
+            ))}
+        </nav>
         <section className="explore" id="library">
           <h2>{t.library}</h2>
           <div className="collection">
@@ -812,9 +973,19 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
         </section>
         <section className="guide" id="guide">
           <div>
-            <h2>{guideTitle}</h2>
-            <p>{tip || t.desc}</p>
-            {!tip && (
+            <h2>{tool ? 'How to use the ' + guideTitle.toLowerCase() : guideTitle}</h2>
+            <p>{tool ? tools[tool].answer : tip || t.desc}</p>
+            {tool && (
+              <div className="tool-walkthrough">
+                <ol>
+                  {tools[tool].steps.map((instruction) => (
+                    <li key={instruction}>{instruction}</li>
+                  ))}
+                </ol>
+                <p>{tools[tool].example}</p>
+              </div>
+            )}
+            {!tool && !tip && (
               <button className="btn guide-share" onClick={() => handleOutput('share')}>
                 <Share2 />
                 {t.sendFriend}
@@ -846,7 +1017,7 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
               </div>
             )}
           </div>
-          <div>{children}</div>
+          <div id="faq">{children}</div>
         </section>
       </main>
       {!panel && message}
@@ -874,7 +1045,9 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
               setNote={setShareNote}
             />
           )}
-          {panel === 'export' && <Export b={b} t={t} engine={engine} />}
+          {panel === 'export' && (
+            <Export b={b} t={t} engine={engine} identity={selection} library={() => open('saved')} />
+          )}
           {panel === 'gift' && letters && (
             <div className="stack gift">
               <BeatPreview b={letters.beat} step={step} />
@@ -1037,6 +1210,24 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
           {panel === 'saved' && (
             <div className="stack">
               <p>{t.storageTip}</p>
+              <Projects
+                identity={selection}
+                beat={b}
+                suggest={suggestVersion}
+                create={(duplicate) => {
+                  const previous = b.name.match(/ copy(?: (\d+))?$/)
+                  const suffix =
+                    ' copy' + (previous ? ' ' + Math.min(9999, Number(previous[1] || 1) + 1) : '')
+                  const beat = duplicate
+                    ? { ...b, name: b.name.slice(0, previous?.index).slice(0, 48 - suffix.length) + suffix }
+                    : { ...presets[initial], name: 'Untitled', grid: instruments.map(() => silence) }
+                  choose({ ...newId(), beat })
+                }}
+                restore={(beat, id) => choose({ ...(id || newId()), beat })}
+                apply={(beat) => {
+                  if (edit(beat)) close()
+                }}
+              />
               {draft && (
                 <div className="saved-row">
                   <button onClick={() => choose(draft)}>
@@ -1057,9 +1248,9 @@ export default function Studio({ t, slug, initial, guideTitle, tip, children }: 
                 </div>
               )}
               {saved.length === 0 && <p>{t.noSaved}</p>}
-              {saved.map(({ beat, source, time }) => (
+              {saved.map(({ beat, source, time, project, revision, demo }) => (
                 <div className="saved-row" key={time}>
-                  <button onClick={() => choose({ beat, source })}>
+                  <button onClick={() => choose({ beat, source, project, revision, demo })}>
                     <img alt="" src={thumbnail(beat.cover)} />
                     <span dir="auto">
                       {beat.name}

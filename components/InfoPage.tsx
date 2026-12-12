@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { type Copy, pathFor } from '@/lib/locales'
 import type { Info } from '@/lib/site'
 import { Logo } from './ui'
+import { Plans } from './Plans'
 export default function InfoPage({ t, slug }: { t: Copy; slug: Info }) {
   const [status, send] = useState('')
   const home = pathFor()
@@ -11,7 +12,7 @@ export default function InfoPage({ t, slug }: { t: Copy; slug: Info }) {
     privacy: [t.storageTip, t.policy, t.privacyData, t.contactTip],
     terms: [t.rules, t.cost],
     about: [t.aboutDesc, t.shareTip, t.bar, t.fileTip, t.storageTip],
-    pricing: [t.cost, t.desc],
+    pricing: [],
     contact: [t.contactTip],
   }[slug]
   return (
@@ -21,7 +22,7 @@ export default function InfoPage({ t, slug }: { t: Copy; slug: Info }) {
           <Logo href={home} />
         </div>
       </header>
-      <main id="main" className="wrap article">
+      <main id="main" className={slug === 'pricing' ? 'wrap article plan-page' : 'wrap article'}>
         <a href={home}>
           <ArrowLeft size={16} />
           {t.back}
@@ -65,11 +66,7 @@ export default function InfoPage({ t, slug }: { t: Copy; slug: Info }) {
             <p role="status">{status === 'sent' ? t.sent : status === 'failed' ? t.failed : ''}</p>
           </form>
         )}
-        {slug === 'pricing' && (
-          <a className="btn primary" href={home}>
-            {t.studio}
-          </a>
-        )}
+        {slug === 'pricing' && <Plans />}
       </main>
     </>
   )

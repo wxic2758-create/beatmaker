@@ -1,5 +1,14 @@
 import {count} from './backend/metrics.mjs';
 import {contact} from './backend/contact.mjs';
+import {rollout} from './lib/plans.mjs';
+
+// Informational rollout only. Never exchange browser input for a paid identity.
+function studio(request) {
+  return Response.json({...rollout, studio:false}, {
+    status:request.method === 'GET' ? 200 : request.method === 'POST' ? 403 : 405,
+    headers:{'Cache-Control':'private, no-store','Vary':'Cookie'}
+  });
+}
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -122,7 +131,7 @@ export default {
     }
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
-    const response = url.pathname === '/api/count' ? await count(request,env) : url.pathname === '/api/_site/contact' ? await contact(request,env) : await env.ASSETS.fetch(request);
+    const response = url.pathname === '/api/studio' ? studio(request) : url.pathname === '/api/count' ? await count(request,env) : url.pathname === '/api/_site/contact' ? await contact(request,env) : await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);

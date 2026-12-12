@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "node scripts/flatten-rsc-payloads.mjs && node scripts/generate-csp-manifest.mjs",
+    "postbuild": "node scripts/exclude-legacy-audio.mjs && node scripts/flatten-rsc-payloads.mjs && node scripts/generate-csp-manifest.mjs",
     "deploy": "npm run build && wrangler deploy --env production",
     "typecheck": "tsc --noEmit",
     "test": "playwright test"

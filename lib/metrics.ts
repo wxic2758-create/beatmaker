@@ -16,6 +16,10 @@ type EventName =
   | 'mix'
   | 'stems'
   | 'pattern'
+  | 'free_complete'
+  | 'studio_prompt'
+  | 'studio_interest'
+  | 'studio_first'
 
 type Count = EventName | 'first_visit' | 'next_day_visit' | 'first_edit' | 'next_day_edit' | 'share_action'
 type Daily = { day: number; firstVisit?: number; firstEdit?: number; actions: Count[] }

@@ -1,4 +1,5 @@
-import { audible, instruments, position, type Beat } from './beat'
+import { audible, bars, instruments, position, type Beat } from './beat'
+import { sampleAtRate } from './local-sounds'
 const tau = 2 * Math.PI
 type Samples = Float32Array[]
 // Seeded noise makes each kit reproducible when a friend opens a link.
@@ -63,42 +64,32 @@ export function synth(kit: number, rate: number): Samples {
     return data
   })
 }
-async function acoustic(ctx: AudioContext) {
-  const sounds = synth(3, ctx.sampleRate)
-  await Promise.all(
-    ['kick', 'snare', 'hat'].map(async (voice, i) => {
-      const response = await fetch('/drums/' + voice + '.mp3')
-      if (!response.ok) throw Error()
-      const audio = await ctx.decodeAudioData(await response.arrayBuffer())
-      const data = new Float32Array(audio.length)
-      for (let c = 0; c < audio.numberOfChannels; c++) {
-        const samples = audio.getChannelData(c)
-        for (let s = 0; s < data.length; s++) data[s] += samples[s] / audio.numberOfChannels
-      }
-      let peak = 0
-      for (const x of data) peak = Math.max(peak, Math.abs(x))
-      sounds[i] = data.map((x) => (x * [0.88, 0.76, 0.31][i]) / (peak || 1))
-    }),
-  )
-  return sounds
+function timeline(b: Beat) {
+  const grids = bars(b)
+  return { ...b, grid: instruments.map((_, row) => grids.map((g) => g[row]).join('')) }
 }
-export function render(b: Beat, rate: number, sounds: Samples, split = false) {
-  const length = Math.round((rate * 240) / b.bpm)
+export function render(beat: Beat, rate: number, sounds: Samples, split = false) {
+  const b = timeline(beat)
+  const count = b.grid[0].length
+  const length = Math.round((rate * 240 * count) / (16 * b.bpm))
+  const frame = (step: number) => Math.round((position(step, b.swing) * length * 16) / count)
   const mix = new Float32Array(length)
   const tracks = split ? sounds.map(() => new Float32Array(length)) : []
   b.grid.forEach((line, row) => {
     if (!audible(b, row)) return
     const sample = sounds[row]
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < count; i++) {
       if (line[i] === '0') continue
       const velocity = ((line[i] === '2' ? 0.46 : 1) * b.levels[row]) / 100
-      let at = Math.round(position(i, b.swing) * length)
+      let at = frame(i)
       // Open hats are choked by the next closed hat, also across the seam.
       let end = sample.length
-      if (row === 3 && audible(b, 2)) {
-        for (let d = 1; d <= 16; d++) {
-          if (b.grid[2][(i + d) % 16] !== '0') {
-            end = Math.min(end, Math.round(position(i + d, b.swing) * length) - at)
+      // A custom clip plays until retriggered on that track. It can ring across bar boundaries.
+      const choke = b.voices?.[row] ? row : row === 3 && audible(b, 2) ? 2 : -1
+      if (choke >= 0) {
+        for (let d = 1; d <= count; d++) {
+          if (b.grid[choke][(i + d) % count] !== '0') {
+            end = Math.min(end, frame(i + d) - at)
             break
           }
         }
@@ -142,7 +133,9 @@ export function wav(x: Float32Array, rate: number) {
     v.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, x[i])) * 32767), true)
   return new Uint8Array(raw)
 }
-export function midi(beat: Beat) {
+export function midi(input: Beat) {
+  const beat = timeline(input)
+  const count = beat.grid[0].length
   // Format 0, 480 ticks/quarter, General MIDI percussion channel.
   const tempo = Math.round(60e6 / beat.bpm)
   const bytes = [0, 255, 81, 3, tempo >> 16, (tempo >> 8) & 255, tempo & 255, 0, 255, 88, 4, 4, 2, 24, 8]
@@ -150,7 +143,7 @@ export function midi(beat: Beat) {
   beat.grid.forEach((line, i) => {
     if (!audible(beat, i)) return
     const note = [36, 38, 42, 46, 39, 45][i]
-    for (let c = 0; c < 16; c++) {
+    for (let c = 0; c < count; c++) {
       if (line[c] === '0') continue
       const tick = Math.round(position(c, beat.swing) * 1920)
       events.push(
@@ -159,11 +152,12 @@ export function midi(beat: Beat) {
       )
     }
   })
-  events.push([1920, 255, 47, 0])
+  events.push([120 * count, 255, 47, 0])
   let last = 0
   for (const [time, ...message] of events.sort((a, b) => a[0] - b[0])) {
     const delta = time - last
-    if (delta > 127) bytes.push(128 | (delta >> 7))
+    if (delta > 16383) bytes.push(128 | (delta >> 14))
+    if (delta > 127) bytes.push(128 | ((delta >> 7) & 127))
     bytes.push(delta & 127, ...message)
     last = time
   }
@@ -195,17 +189,20 @@ export function midi(beat: Beat) {
 }
 type Voice = { node: AudioBufferSourceNode; level: GainNode; start: number }
 export class Engine {
-  ctx = new AudioContext()
+  ctx = new AudioContext({ latencyHint: 'interactive' })
   output = this.ctx.createGain()
   bank = new Map<number, Promise<Samples>>()
   voice?: Voice
+  private queued?: Voice
   revision = 0
+  pads = new Map<number, Voice>()
+  private hits = instruments.map(() => 0)
   constructor() {
     this.output.connect(this.ctx.destination)
   }
   async samples(kit: number) {
     if (!this.bank.has(kit)) {
-      this.bank.set(kit, kit === 3 ? acoustic(this.ctx) : Promise.resolve(synth(kit, this.ctx.sampleRate)))
+      this.bank.set(kit, Promise.resolve(synth(kit, this.ctx.sampleRate)))
     }
     try {
       return await this.bank.get(kit)!
@@ -213,6 +210,18 @@ export class Engine {
       this.bank.delete(kit)
       throw e
     }
+  }
+  async sounds(beat: Beat) {
+    const builtIn = await this.samples(beat.kit)
+    if (!beat.voices?.some(Boolean)) return builtIn
+    return Promise.all(
+      builtIn.map((original, row) => {
+        const id = beat.voices?.[row]
+        return id && bars(beat).some((grid) => audible({ ...beat, grid }, row))
+          ? sampleAtRate(id, this.ctx.sampleRate)
+          : original
+      }),
+    )
   }
   volume(v: number) {
     this.output.gain.setTargetAtTime(v / 100, this.ctx.currentTime, 0.01)
@@ -222,22 +231,55 @@ export class Engine {
     b.getChannelData(0).set(pcm)
     return b
   }
-  async audition(b: Beat, row: number, soft = false) {
-    const id = this.revision
-    const [, samples] = await Promise.all([this.ctx.resume(), this.samples(b.kit)])
-    if (id !== this.revision) return
+  stopPad(row: number) {
+    this.hits[row]++
+    const voice = this.pads.get(row)
+    if (!voice) return
+    this.pads.delete(row)
+    const now = this.ctx.currentTime
+    voice.level.gain.setTargetAtTime(0, now, 0.002)
+    voice.node.stop(now + 0.012)
+  }
+  stopPads() {
+    instruments.forEach((_, i) => this.stopPad(i))
+  }
+  async audition(b: Beat, row: number, soft = false, loop = false, ended?: () => void) {
+    this.stopPad(row)
+    const token = this.hits[row]
+    const id = b.voices?.[row]
+    const [, sample] = await Promise.all([
+      this.ctx.resume(),
+      id ? sampleAtRate(id, this.ctx.sampleRate) : this.samples(b.kit).then((s) => s[row]),
+    ])
+    if (token !== this.hits[row]) return
     const src = this.ctx.createBufferSource(),
       gain = this.ctx.createGain()
-    src.buffer = this.buffer(samples[row])
+    src.buffer = this.buffer(sample)
+    src.loop = loop
     gain.gain.value = (b.levels[row] / 100) * (soft ? 0.46 : 1)
     src.connect(gain).connect(this.output)
+    const voice = { node: src, level: gain, start: this.ctx.currentTime }
+    this.pads.set(row, voice)
+    src.onended = () => {
+      if (this.pads.get(row) === voice) {
+        this.pads.delete(row)
+        ended?.()
+      }
+    }
     src.start()
   }
   phase(now = this.ctx.currentTime) {
+    if (this.queued && this.ctx.currentTime >= this.queued.start) {
+      this.voice = this.queued
+      this.queued = undefined
+    }
     const v = this.voice
     return v ? Math.max(0, (now - v.start) / v.node.buffer!.duration) % 1 : 0
   }
   fade(at: number) {
+    this.phase()
+    this.queued?.node.stop()
+    this.queued = undefined
     if (!this.voice) return
     const { node, level } = this.voice
     level.gain.cancelScheduledValues(at)
@@ -250,16 +292,27 @@ export class Engine {
     this.revision++
     this.fade(this.ctx.currentTime)
   }
-  async play(beat: Beat, restart = false) {
+  async play(beat: Beat, restart = false, overdub = false) {
     const id = ++this.revision,
       ctx = this.ctx
-    const [, sounds] = await Promise.all([ctx.resume(), this.samples(beat.kit)])
+    const [, sounds] = await Promise.all([ctx.resume(), this.sounds(beat)])
     if (id !== this.revision) return
     const node = ctx.createBufferSource(),
       level = ctx.createGain()
     node.buffer = this.buffer(render(beat, ctx.sampleRate, sounds).mix)
     node.loop = true
     node.connect(level).connect(this.output)
+    // A live hit already sounded. Start its quantized version on the following pass.
+    const phase = this.phase()
+    if (overdub && this.voice && this.voice.node.buffer!.length === node.buffer.length) {
+      const boundary =
+        this.queued?.start ?? Math.max(ctx.currentTime, this.voice.start) + (1 - phase) * node.buffer.duration
+      this.queued?.node.stop()
+      node.start(boundary)
+      this.voice.node.stop(boundary)
+      this.queued = { node, level, start: boundary }
+      return
+    }
     // Loop on the audio clock. Crossfade edits at the same musical position.
     const at = ctx.currentTime + 0.008,
       offset = restart ? 0 : this.phase(at) * node.buffer.duration
@@ -272,6 +325,7 @@ export class Engine {
     node.start(at, offset)
   }
   dispose() {
+    this.stopPads()
     this.stop()
     void this.ctx.close()
   }

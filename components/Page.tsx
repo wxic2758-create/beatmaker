@@ -15,24 +15,28 @@ import { styles } from '@/lib/beat'
 import Studio from './Studio'
 import InfoPage from './InfoPage'
 import { Logo } from './ui'
+import { toolFor, tools } from '@/lib/studio-tools'
 
 export default function Page({ slug }: { slug: string }) {
   const home = pathFor(),
     url = origin + pathFor(slug),
     index = patterns.indexOf(slug)
-  const tool = !slug || index >= 0
+  const key = toolFor(slug)
+  const tool = !slug || index >= 0 || !!key
   const name = heading(t, slug)
-  const faqs = [
-    index >= 0
-      ? [t.patternHow.replace('{style}', styles[index][1]), patternLesson(t, index)]
-      : [t.how, t.lesson],
-    [t.generateHow, t.generateTip],
-    [t.swingHow, t.swingTip],
-    [t.length, index >= 0 ? patternLength(t, index) : t.bar],
-    [t.files, t.fileTip],
-    [t.storage, t.storageTip],
-    [t.shareHow, t.shareTip],
-  ]
+  const faqs: readonly (readonly string[])[] = key
+    ? tools[key].faq
+    : [
+        index >= 0
+          ? [t.patternHow.replace('{style}', styles[index][1]), patternLesson(t, index)]
+          : [t.how, t.lesson],
+        [t.generateHow, t.generateTip],
+        [t.swingHow, t.swingTip],
+        [t.length, index >= 0 ? patternLength(t, index) : t.bar],
+        [t.files, t.fileTip],
+        [t.storage, t.storageTip],
+        [t.shareHow, t.shareTip],
+      ]
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -58,7 +62,13 @@ export default function Page({ slug }: { slug: string }) {
               operatingSystem: 'Web',
               inLanguage: 'en',
               description: description(t, slug),
-              featureList: [t.mix + ' (WAV)', t.stems + ' (ZIP)', t.pattern + ' (MIDI)', t.remix],
+              featureList: [
+                ...(key ? [tools[key].heading] : []),
+                t.mix + ' (WAV)',
+                t.stems + ' (ZIP)',
+                t.pattern + ' (MIDI)',
+                t.remix,
+              ],
               isAccessibleForFree: true,
               offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
               image: origin + '/social/' + styles[Math.max(0, index)][0] + '.jpg',
@@ -76,7 +86,25 @@ export default function Page({ slug }: { slug: string }) {
             },
           ]
         : []),
-      ...(index >= 0
+      ...(key
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': url + '#faq',
+              mainEntity: faqs.map(([name, text]) => ({
+                '@type': 'Question',
+                name,
+                acceptedAnswer: { '@type': 'Answer', text },
+              })),
+            },
+            {
+              '@type': 'HowTo',
+              name: 'How to use the ' + name.toLowerCase(),
+              step: tools[key].steps.map((text) => ({ '@type': 'HowToStep', text })),
+            },
+          ]
+        : []),
+      ...(index >= 0 || key
         ? [
             {
               '@type': 'BreadcrumbList',

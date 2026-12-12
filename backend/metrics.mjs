@@ -19,6 +19,10 @@ const events = new Set([
   'mix',
   'stems',
   'pattern',
+  'free_complete',
+  'studio_prompt',
+  'studio_interest',
+  'studio_first',
   'reply_open',
 ])
 export async function count(request, env) {
